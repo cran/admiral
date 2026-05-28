@@ -1,9 +1,10 @@
 Type: Package
 Package: admiral
 Title: ADaM in R Asset Library
-Version: 1.4.1
+Version: 1.4.2
 Authors@R: c(
-    person("Ben", "Straub", , "ben.x.straub@gsk.com", role = c("aut", "cre")),
+    person("Edoardo", "Mancini", , "edoardo.mancini@roche.com", role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0006-4899-8641")),
     person("Stefan", "Bundfuss", role = "aut",
            comment = c(ORCID = "0009-0005-0027-1198")),
     person("Matt", "Bearham", role = "aut"),
@@ -13,12 +14,11 @@ Authors@R: c(
     person("Jeffrey", "Dickinson", role = "aut"),
     person("Ross", "Farrugia", role = "aut"),
     person("Fanny", "Gautier", role = "aut"),
-    person("Edoardo", "Mancini", role = "aut",
-           comment = c(ORCID = "0009-0006-4899-8641")),
     person("Gordon", "Miller", role = "aut"),
     person("Lina", "Patil", role = "aut"),
     person("Jim", "Rothstein", role = "aut",
            comment = c(ORCID = "0009-0009-8659-6071")),
+    person("Ben", "Straub", role = "aut"),
     person("F. Hoffmann-La Roche AG", role = c("cph", "fnd")),
     person("GlaxoSmithKline LLC", role = c("cph", "fnd"))
   )
@@ -50,8 +50,9 @@ Language: en-US
 LazyData: true
 RoxygenNote: 7.3.3
 NeedsCompilation: no
-Packaged: 2026-02-02 21:52:08 UTC; r590548
-Author: Ben Straub [aut, cre],
+Packaged: 2026-05-27 15:36:23 UTC; r590548
+Author: Edoardo Mancini [aut, cre] (ORCID:
+    <https://orcid.org/0009-0006-4899-8641>),
   Stefan Bundfuss [aut] (ORCID: <https://orcid.org/0009-0005-0027-1198>),
   Matt Bearham [aut],
   Arianna Cascone [aut] (ORCID: <https://orcid.org/0000-0001-5948-2831>),
@@ -59,12 +60,12 @@ Author: Ben Straub [aut, cre],
   Jeffrey Dickinson [aut],
   Ross Farrugia [aut],
   Fanny Gautier [aut],
-  Edoardo Mancini [aut] (ORCID: <https://orcid.org/0009-0006-4899-8641>),
   Gordon Miller [aut],
   Lina Patil [aut],
   Jim Rothstein [aut] (ORCID: <https://orcid.org/0009-0009-8659-6071>),
+  Ben Straub [aut],
   F. Hoffmann-La Roche AG [cph, fnd],
   GlaxoSmithKline LLC [cph, fnd]
-Maintainer: Ben Straub <ben.x.straub@gsk.com>
+Maintainer: Edoardo Mancini <edoardo.mancini@roche.com>
 Repository: CRAN
-Date/Publication: 2026-02-03 10:20:11 UTC
+Date/Publication: 2026-05-28 05:11:30 UTC
