@@ -51,7 +51,9 @@ The ADaM timing variables like `ADTM` (Analysis Datetime) or `ADY`
 (Analysis Relative Day) are numeric variables. They can be derived only
 if the date or datetime is complete. Therefore `{admiral}` provides
 imputation functions which fill in missing date or time parts according
-to certain imputation rules.
+to certain imputation rules. These times and date-times are represented 
+by the `POSIXct` class in R, which stores date and time in seconds, 
+so seconds will always be included in the time stamp of a `*DTM` variable.
 
 In `{admiral}` users will primarily use two functions `derive_vars_dt()`
 and `derive_vars_dtm()` for date and datetime imputations respectively.
@@ -101,11 +103,11 @@ impute_dtc_dtm(
 Next we impute using `2019-02`, which if done naively can result in
 invalid dates, e.g.,
 
-```{r}
+```{r, error = TRUE}
 impute_dtc_dtm(
   "2019-02",
   highest_imputation = "M",
-  date_imputation = "02-31",
+  date_imputation = "12-31",
   time_imputation = "00:00:00"
 )
 ```

@@ -41,7 +41,43 @@ adae <- ae %>%
     AENDT <= TRTEDT + days(30), "Y", NA_character_))
 
 ## ----echo=FALSE---------------------------------------------------------------
-knitr::kable(admiral:::list_tte_source_objects())
+# knitr::kable(admiral:::list_tte_source_objects())
+library(reactable)
+library(htmltools)
+reactable(
+  admiral:::list_tte_source_objects(),
+  defaultColDef = colDef(
+    header = function(value) {
+      tags$code(value)
+    },
+    cell = function(value) {
+      tags$code(value)
+    }
+  ),
+  columns = list(
+    object = colDef(
+      header = function(value) "Object Name"
+    ),
+    dataset_name = colDef(
+      width = 130
+    ),
+    date = colDef(
+      width = 100
+    ),
+    censor = colDef(
+      width = 80
+    ),
+    set_values_to = colDef(
+      cell = function(value) {
+        items <- stringr::str_split_1(as.character(value), "<br>")
+        tagList(lapply(items, function(item) div(item)))
+      }
+    )
+  ),
+  filterable = TRUE,
+  resizable = TRUE,
+  defaultPageSize = 20
+)
 
 ## -----------------------------------------------------------------------------
 adtte <- derive_param_tte(
@@ -332,80 +368,6 @@ adaette %>%
   dataset_vignette(display_vars = exprs(USUBJID, PARAMCD, STARTDT, ADT, CNSR, EVNTDESC, SRCDOM, SRCVAR, SRCSEQ))
 
 ## ----echo=FALSE---------------------------------------------------------------
-adsl <- tibble::tribble(
-  ~USUBJID, ~TRTSDT,           ~EOSDT,
-  "01",     ymd("2020-12-06"), ymd("2021-03-06"),
-  "02",     ymd("2021-01-16"), ymd("2021-02-03")
-) %>%
-  mutate(STUDYID = "AB42")
-
-dataset_vignette(adsl)
-
-## ----echo=FALSE---------------------------------------------------------------
-ae <- tibble::tribble(
-  ~USUBJID, ~AESTDTC,           ~AESEQ, ~AEDECOD,
-  "01",     "2021-01-03T10:56", 1,      "Flu",
-  "01",     "2021-03-04",       2,      "Cough",
-  "01",     "2021",             3,      "Flu"
-) %>%
-  mutate(
-    STUDYID = "AB42",
-    AESTDT = convert_dtc_to_dt(dtc = AESTDTC, highest_imputation = "M")
-  )
-
-dataset_vignette(ae)
-
-## -----------------------------------------------------------------------------
-# define time to first adverse event event #
-ttae <- event_source(
-  dataset_name = "ae",
-  date = AESTDT,
-  set_values_to = exprs(
-    EVNTDESC = "AE",
-    SRCDOM = "AE",
-    SRCVAR = "AESTDTC",
-    SRCSEQ = AESEQ
-  )
-)
-
-# define censoring at end of study #
-eos <- censor_source(
-  dataset_name = "adsl",
-  date = EOSDT,
-  set_values_to = exprs(
-    EVNTDESC = "END OF STUDY",
-    SRCDOM = "ADSL",
-    SRCVAR = "EOSDT"
-  )
-)
-
-# derive time-to-event parameter #
-adtte <- derive_param_tte(
-  dataset_adsl = adsl,
-  by_vars = exprs(AEDECOD),
-  start_date = TRTSDT,
-  event_conditions = list(ttae),
-  censor_conditions = list(eos),
-  source_datasets = list(adsl = adsl, ae = ae),
-  set_values_to = exprs(
-    PARAMCD = paste0("TTAE", as.numeric(as.factor(AEDECOD))),
-    PARAM = paste("Time to First", AEDECOD, "Adverse Event"),
-    PARCAT1 = "TTAE",
-    PARCAT2 = AEDECOD
-  )
-)
-
-## ----echo=FALSE---------------------------------------------------------------
-dataset_vignette(
-  adtte %>%
-    select(
-      USUBJID, STARTDT, PARAMCD, PARAM, PARCAT1, PARCAT2, ADT, CNSR,
-      EVNTDESC, SRCDOM, SRCVAR, SRCSEQ
-    ),
-  display_vars = exprs(USUBJID, STARTDT, PARAMCD, PARAM, ADT, CNSR, SRCSEQ)
-)
-
-## ----echo=FALSE---------------------------------------------------------------
 adtte <- adtte_bak
 adsl <- adsl_bak
 
@@ -423,6 +385,7 @@ dataset_vignette(
 )
 
 ## ----eval=TRUE----------------------------------------------------------------
+# Calculate ASEQ (Optional Variable)
 adtte <- derive_var_obs_number(
   adtte,
   by_vars = exprs(STUDYID, USUBJID),
@@ -446,4 +409,7 @@ dataset_vignette(
   adtte,
   display_vars = exprs(USUBJID, PARAMCD, CNSR, AVAL, ARMCD, AGE, SEX)
 )
+
+## ----results='asis', echo=FALSE-----------------------------------------------
+admiral_labels_attrs_section()
 

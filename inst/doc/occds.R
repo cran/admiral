@@ -14,15 +14,33 @@ library(lubridate)
 
 ae <- pharmaversesdtm::ae
 adsl <- admiral::admiral_adsl
-ex_single <- admiral::ex_single
+ex <- pharmaversesdtm::ex
 
 ae <- convert_blanks_to_na(ae)
+ex <- convert_blanks_to_na(ex)
+
+## -----------------------------------------------------------------------------
+ex <- ex %>%
+  derive_vars_dtm(
+    dtc = EXSTDTC,
+    new_vars_prefix = "EXST",
+    time_imputation = "first",
+    flag_imputation = "none"
+  ) %>%
+  derive_vars_dtm(
+    dtc = EXENDTC,
+    new_vars_prefix = "EXEN",
+    time_imputation = "first",
+    flag_imputation = "none",
+    min_dates = exprs(EXSTDTM)
+  ) %>%
+  derive_vars_dtm_to_dt(exprs(EXSTDTM, EXENDTM))
 
 ## ----echo = FALSE-------------------------------------------------------------
-ae <- filter(ae, USUBJID %in% c("01-701-1015", "01-701-1023", "01-703-1086", "01-703-1096", "01-707-1037", "01-716-1024"))
+ae <- filter(ae, USUBJID %in% c("01-701-1015", "01-701-1023", "01-701-1211", "01-703-1086", "01-703-1096", "01-707-1037", "01-716-1024"))
 
 ## ----eval=TRUE----------------------------------------------------------------
-adsl_vars <- exprs(TRTSDT, TRTEDT, TRT01A, TRT01P, DTHDT, EOSDT)
+adsl_vars <- exprs(TRTSDT, TRTEDT, TRTEDTM, TRT01A, TRT01P, DTHDT, EOSDT)
 
 adae <- derive_vars_merged(
   ae,
@@ -128,13 +146,20 @@ adae <- mutate(adae, TRTP = TRT01P, TRTA = TRT01A)
 count(adae, TRTP, TRTA, TRT01P, TRT01A)
 
 ## ----eval=TRUE----------------------------------------------------------------
-ex_single <- derive_vars_dtm(
-  ex_single,
-  dtc = EXSTDTC,
-  new_vars_prefix = "EXST",
-  flag_imputation = "none"
-)
+ex_single <- ex %>%
+  filter(!is.na(EXSTDT), !is.na(EXENDT)) %>%
+  create_single_dose_dataset(
+    dose_freq = EXDOSFRQ,
+    start_date = EXSTDT,
+    start_datetime = EXSTDTM,
+    end_date = EXENDT,
+    end_datetime = EXENDTM,
+    keep_source_vars = exprs(
+      STUDYID, USUBJID, EXTRT, EXDOSE, EXDOSU, EXSTDT, EXENDT, EXSTDTM, EXENDTM
+    )
+  )
 
+## ----eval=TRUE----------------------------------------------------------------
 adae <- derive_vars_joined(
   adae,
   ex_single,
@@ -158,23 +183,17 @@ dataset_vignette(
 )
 
 ## ----eval=TRUE----------------------------------------------------------------
-ex_single <- derive_vars_dtm(
-  ex_single,
-  dtc = EXENDTC,
-  new_vars_prefix = "EXEN",
-  time_imputation = "last",
-  flag_imputation = "none"
-)
-
 adae <- derive_vars_joined(
   adae,
-  ex_single,
+  ex,
   by_vars = exprs(STUDYID, USUBJID),
   new_vars = exprs(DOSEON = EXDOSE, DOSEU = EXDOSU),
+  order = exprs(EXSTDTM),
+  mode = "last",
   join_vars = exprs(EXSTDTM, EXENDTM),
   join_type = "all",
   filter_add = (EXDOSE > 0 | (EXDOSE == 0 & grepl("PLACEBO", EXTRT))) & !is.na(EXSTDTM),
-  filter_join = EXSTDTM <= ASTDTM & (ASTDTM <= EXENDTM | is.na(EXENDTM))
+  filter_join = EXSTDTM <= ASTDTM & (ASTDTM < EXENDTM + days(1) | is.na(EXENDTM))
 )
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
@@ -369,6 +388,7 @@ adcm <- tibble::tribble(
 )
 
 adcm_aseq <- adcm %>%
+  # Calculate ASEQ (Optional Variable)
   derive_var_obs_number(
     by_vars    = exprs(USUBJID),
     order      = exprs(ASTDTM, CMSEQ, ATC1CD, ATC2CD, ATC3CD, ATC4CD),
@@ -378,4 +398,7 @@ adcm_aseq <- adcm %>%
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
 dataset_vignette(adcm_aseq)
+
+## ----results='asis', echo=FALSE-----------------------------------------------
+admiral_labels_attrs_section()
 

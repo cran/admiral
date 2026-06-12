@@ -16,7 +16,11 @@ derive_vars_computed(
 )
 }
 \arguments{
-\item{dataset}{The variables specified by the \code{by_vars} parameter are expected.}
+\item{dataset}{The variables specified by the \code{by_vars} parameter are expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{dataset_add}{Additional dataset
 
@@ -24,12 +28,21 @@ The variables specified by the \code{by_vars} parameter are expected.
 
 The variable specified by \code{by_vars} and \code{PARAMCD} must be a unique key of
 the additional dataset after restricting it by the filter condition
-(\code{filter_add} parameter) and to the parameters specified by \code{parameters}.}
+(\code{filter_add} parameter) and to the parameters specified by \code{parameters}.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{by_vars}{Grouping variables
 
 Grouping variables uniquely identifying a set of records for which
-\code{new_vars} are to be calculated.}
+\code{new_vars} are to be calculated.
+
+\describe{
+\item{Permitted values}{list of variables created by exprs()}
+\item{Default value}{none}
+}}
 
 \item{parameters}{Required parameter codes
 
@@ -49,7 +62,12 @@ them to the observations to consider.
 
 Unnamed elements in the list of expressions are considered as parameter
 codes. For example, \code{parameters = exprs(WEIGHT, HGHT = VSTESTCD == "HEIGHT")} uses the parameter code \code{"WEIGHT"} and creates a temporary
-parameter code \code{"HGHT"}.}
+parameter code \code{"HGHT"}.
+
+\describe{
+\item{Permitted values}{A character vector of \code{PARAMCD} values or a list of expressions}
+\item{Default value}{none}
+}}
 
 \item{new_vars}{Name of the newly created variables
 
@@ -64,19 +82,34 @@ variables of the parameters specified by \code{parameters} can be accessed using
 
 defines the value for the new variable.
 
-Variable names in the expression must not contain more than one dot.}
+Variable names in the expression must not contain more than one dot.
+
+\describe{
+\item{Permitted values}{List of variable-value pairs}
+\item{Default value}{none}
+}}
 
 \item{filter_add}{Filter condition of additional dataset
 
 The specified condition is applied to the additional dataset before
 deriving the new variable, i.e., only observations fulfilling the
-condition are taken into account.}
+condition are taken into account.
+
+\describe{
+\item{Permitted values}{a condition}
+\item{Default value}{\code{NULL}}
+}}
 
 \item{constant_by_vars}{By variables for constant parameters
 
 The constant parameters (parameters that are measured only once) are merged
 to the other parameters using the specified variables.
-(Refer to the Example)}
+(Refer to the Example)
+
+\describe{
+\item{Permitted values}{list of variables}
+\item{Default value}{\code{NULL}}
+}}
 
 \item{constant_parameters}{Required constant parameter codes
 
@@ -97,18 +130,23 @@ observations to consider.
 
 Unnamed elements in the list of expressions are considered as parameter
 codes. For example, \code{constant_parameters = exprs(WEIGHT, HGHT = VSTESTCD == "HEIGHT")} uses the parameter code \code{"WEIGHT"} and creates a temporary
-parameter code \code{"HGHT"}.}
+parameter code \code{"HGHT"}.
+
+\describe{
+\item{Permitted values}{A character vector of \code{PARAMCD} values or a list of expressions}
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 The input dataset with the new variables added.
 }
 \description{
-Adds Variable(s) computed from the analysis value of one or more parameters.
-It is expected that the value of the new variable is defined by an expression
-using the analysis values of other parameters, such as addition/sum,
-subtraction/difference, multiplication/product, division/ratio,
+Adds Variable(s) computed from the analysis value of one or more
+parameters. It is expected that the value of the new variable is defined by
+an expression using the analysis values of other parameters, such as
+addition/sum, subtraction/difference, multiplication/product, division/ratio,
 exponentiation/logarithm, or by formula.
-\if{html}{\out{<br/>}}\if{html}{\out{<br/>}}
+
 For example Body Mass Index at
 Baseline (\code{BMIBL}) in \code{ADSL} can be derived from of HEIGHT and WEIGHT
 parameters in \code{ADVS}.
@@ -158,19 +196,19 @@ derive_vars_computed(
 }
 \seealso{
 General Derivation Functions for all ADaMs that returns variable appended to dataset:
-\code{\link{derive_var_extreme_flag}()},
-\code{\link{derive_var_joined_exist_flag}()},
-\code{\link{derive_var_merged_ef_msrc}()},
-\code{\link{derive_var_merged_exist_flag}()},
-\code{\link{derive_var_obs_number}()},
-\code{\link{derive_var_relative_flag}()},
-\code{\link{derive_vars_cat}()},
-\code{\link{derive_vars_joined}()},
-\code{\link{derive_vars_joined_summary}()},
-\code{\link{derive_vars_merged}()},
-\code{\link{derive_vars_merged_lookup}()},
-\code{\link{derive_vars_merged_summary}()},
-\code{\link{derive_vars_transposed}()}
+\code{\link[=derive_var_extreme_flag]{derive_var_extreme_flag()}},
+\code{\link[=derive_var_joined_exist_flag]{derive_var_joined_exist_flag()}},
+\code{\link[=derive_var_merged_ef_msrc]{derive_var_merged_ef_msrc()}},
+\code{\link[=derive_var_merged_exist_flag]{derive_var_merged_exist_flag()}},
+\code{\link[=derive_var_obs_number]{derive_var_obs_number()}},
+\code{\link[=derive_var_relative_flag]{derive_var_relative_flag()}},
+\code{\link[=derive_vars_cat]{derive_vars_cat()}},
+\code{\link[=derive_vars_joined]{derive_vars_joined()}},
+\code{\link[=derive_vars_joined_summary]{derive_vars_joined_summary()}},
+\code{\link[=derive_vars_merged]{derive_vars_merged()}},
+\code{\link[=derive_vars_merged_lookup]{derive_vars_merged_lookup()}},
+\code{\link[=derive_vars_merged_summary]{derive_vars_merged_summary()}},
+\code{\link[=derive_vars_transposed]{derive_vars_transposed()}}
 }
 \concept{der_gen}
 \keyword{der_gen}

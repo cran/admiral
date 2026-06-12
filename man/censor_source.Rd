@@ -10,38 +10,74 @@ censor_source(
   date,
   censor = 1,
   set_values_to = NULL,
-  order = NULL
+  order = NULL,
+  consider_end_dates = TRUE
 )
 }
 \arguments{
 \item{dataset_name}{The name of the source dataset
 
 The name refers to the dataset provided by the \code{source_datasets} parameter
-of \code{derive_param_tte()}.}
+of \code{derive_param_tte()}.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{filter}{An unquoted condition for selecting the observations from
-\code{dataset} which are events or possible censoring time points.}
+\code{dataset} which are events or possible censoring time points.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{date}{A variable or expression providing the date of the event or
 censoring. A date, or a datetime can be specified. An unquoted symbol or
 expression is expected.
 
 Refer to \code{derive_vars_dt()} or \code{convert_dtc_to_dt()} to impute and derive a
-date from a date character vector to a date object.}
+date from a date character vector to a date object.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{censor}{Censoring value
 
 CDISC strongly recommends using \code{0} for events and positive integers for
-censoring.}
+censoring.
+
+\describe{
+\item{Default value}{\code{0}}
+}}
 
 \item{set_values_to}{A named list returned by \code{exprs()} defining the variables
 to be set for the event or censoring, e.g. \code{exprs(EVENTDESC = "DEATH", SRCDOM = "ADSL", SRCVAR = "DTHDT")}. The values must be a symbol, a
-character string, a numeric value, an expression, or \code{NA}.}
+character string, a numeric value, an expression, or \code{NA}.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{order}{Sort order
 
 An optional named list returned by \code{exprs()} defining additional variables
-that the source dataset is sorted on after \code{date}.}
+that the source dataset is sorted on after \code{date}.
+
+\describe{
+\item{Permitted values}{list of variables created by \code{exprs()} e.g. \code{exprs(ASEQ)}.}
+\item{Default value}{\code{order}}
+}}
+
+\item{consider_end_dates}{Should end dates be considered?
+
+If end dates are considered, the records which are after the end date are
+ignored and the censor value specified for the end date takes precedence.
+
+\describe{
+\item{Permitted values}{\code{TRUE}, \code{FALSE}}
+\item{Default value}{\code{TRUE}}
+}}
 }
 \value{
 An object of class \code{censor_source}, inheriting from class \code{tte_source}
@@ -69,15 +105,15 @@ censor_source(
 \code{\link[=derive_param_tte]{derive_param_tte()}}, \code{\link[=event_source]{event_source()}}
 
 Source Objects:
-\code{\link{basket_select}()},
+\code{\link[=basket_select]{basket_select()}},
 \code{\link{death_event}},
-\code{\link{event}()},
-\code{\link{event_joined}()},
-\code{\link{event_source}()},
-\code{\link{flag_event}()},
-\code{\link{query}()},
-\code{\link{records_source}()},
-\code{\link{tte_source}()}
+\code{\link[=event]{event()}},
+\code{\link[=event_joined]{event_joined()}},
+\code{\link[=event_source]{event_source()}},
+\code{\link[=flag_event]{flag_event()}},
+\code{\link[=query]{query()}},
+\code{\link[=records_source]{records_source()}},
+\code{\link[=tte_source]{tte_source()}}
 }
 \concept{source_specifications}
 \keyword{source_specifications}

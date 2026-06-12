@@ -18,37 +18,71 @@ derive_vars_transposed(
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{by_vars} argument are expected to be in the dataset.}
+The variables specified by the \code{by_vars} argument are expected to be in the dataset.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{dataset_merge}{Dataset to transpose and merge
 
 The variables specified by the \code{by_vars}, \code{id_vars}, \code{key_var} and
 \code{value_var} arguments are expected. The variables \code{by_vars}, \code{id_vars},
-\code{key_var} have to be a unique key.}
+\code{key_var} have to be a unique key.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{by_vars}{Grouping variables
 
-Keys used to merge \code{dataset_merge} with \code{dataset}.}
+Keys used to merge \code{dataset_merge} with \code{dataset}.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{id_vars}{ID variables
 
 Variables (excluding \code{by_vars} and \code{key_var}) that uniquely identify each
-observation in \code{dataset_merge}.}
+observation in \code{dataset_merge}.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{key_var}{The variable of \code{dataset_merge} containing the names of the
-transposed variables}
+transposed variables
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{value_var}{The variable of \code{dataset_merge} containing the values of the
-transposed variables}
+transposed variables
 
-\item{filter}{Expression used to restrict the records of \code{dataset_merge} prior to transposing}
+\describe{
+\item{Default value}{none}
+}}
+
+\item{filter}{Expression used to restrict the records of \code{dataset_merge} prior to transposing
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{relationship}{Expected merge-relationship between the \code{by_vars}
 variable(s) in \code{dataset} and \code{dataset_merge} (after transposition)
 
 This argument is passed to the \code{dplyr::left_join()} function. See
 \url{https://dplyr.tidyverse.org/reference/mutate-joins.html#arguments} for
-more details.}
+more details.
+
+\describe{
+\item{Permitted values}{\code{"one-to-one"}, \code{"one-to-many"}, \code{"many-to-one"},
+\code{"many-to-many"}, \code{NULL}}
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 The input dataset with transposed variables from \code{dataset_merge} added
@@ -137,19 +171,19 @@ try(
 \code{\link[=derive_vars_atc]{derive_vars_atc()}}
 
 General Derivation Functions for all ADaMs that returns variable appended to dataset:
-\code{\link{derive_var_extreme_flag}()},
-\code{\link{derive_var_joined_exist_flag}()},
-\code{\link{derive_var_merged_ef_msrc}()},
-\code{\link{derive_var_merged_exist_flag}()},
-\code{\link{derive_var_obs_number}()},
-\code{\link{derive_var_relative_flag}()},
-\code{\link{derive_vars_cat}()},
-\code{\link{derive_vars_computed}()},
-\code{\link{derive_vars_joined}()},
-\code{\link{derive_vars_joined_summary}()},
-\code{\link{derive_vars_merged}()},
-\code{\link{derive_vars_merged_lookup}()},
-\code{\link{derive_vars_merged_summary}()}
+\code{\link[=derive_var_extreme_flag]{derive_var_extreme_flag()}},
+\code{\link[=derive_var_joined_exist_flag]{derive_var_joined_exist_flag()}},
+\code{\link[=derive_var_merged_ef_msrc]{derive_var_merged_ef_msrc()}},
+\code{\link[=derive_var_merged_exist_flag]{derive_var_merged_exist_flag()}},
+\code{\link[=derive_var_obs_number]{derive_var_obs_number()}},
+\code{\link[=derive_var_relative_flag]{derive_var_relative_flag()}},
+\code{\link[=derive_vars_cat]{derive_vars_cat()}},
+\code{\link[=derive_vars_computed]{derive_vars_computed()}},
+\code{\link[=derive_vars_joined]{derive_vars_joined()}},
+\code{\link[=derive_vars_joined_summary]{derive_vars_joined_summary()}},
+\code{\link[=derive_vars_merged]{derive_vars_merged()}},
+\code{\link[=derive_vars_merged_lookup]{derive_vars_merged_lookup()}},
+\code{\link[=derive_vars_merged_summary]{derive_vars_merged_summary()}}
 }
 \concept{der_gen}
 \keyword{der_gen}

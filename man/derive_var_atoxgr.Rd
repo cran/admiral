@@ -14,13 +14,25 @@ derive_var_atoxgr(
 \item{dataset}{Input dataset
 
 The variables specified by the \code{lotox_description_var} and \code{hitox_description_var} arguments are expected to be in the dataset.
-\code{ATOXGRL}, and \code{ATOXGRH} are expected as well.}
+\code{ATOXGRL}, and \code{ATOXGRH} are expected as well.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{lotox_description_var}{Variable containing the toxicity grade description
-for low values, eg. "Anemia"}
+for low values, eg. "Anemia"
+
+\describe{
+\item{Default value}{\code{ATOXDSCL}}
+}}
 
 \item{hitox_description_var}{Variable containing the toxicity grade description
-for high values, eg. "Hemoglobin Increased".}
+for high values, eg. "Hemoglobin Increased".
+
+\describe{
+\item{Default value}{\code{ATOXDSCH}}
+}}
 }
 \value{
 The input data set with the character variable added
@@ -60,17 +72,16 @@ derive_var_atoxgr(adlb)
 }
 \seealso{
 BDS-Findings Functions that returns variable appended to dataset:
-\code{\link{derive_basetype_records}()},
-\code{\link{derive_var_analysis_ratio}()},
-\code{\link{derive_var_anrind}()},
-\code{\link{derive_var_atoxgr_dir}()},
-\code{\link{derive_var_base}()},
-\code{\link{derive_var_chg}()},
-\code{\link{derive_var_nfrlt}()},
-\code{\link{derive_var_ontrtfl}()},
-\code{\link{derive_var_pchg}()},
-\code{\link{derive_var_shift}()},
-\code{\link{derive_vars_crit_flag}()}
+\code{\link[=derive_var_analysis_ratio]{derive_var_analysis_ratio()}},
+\code{\link[=derive_var_anrind]{derive_var_anrind()}},
+\code{\link[=derive_var_atoxgr_dir]{derive_var_atoxgr_dir()}},
+\code{\link[=derive_var_base]{derive_var_base()}},
+\code{\link[=derive_var_chg]{derive_var_chg()}},
+\code{\link[=derive_var_nfrlt]{derive_var_nfrlt()}},
+\code{\link[=derive_var_ontrtfl]{derive_var_ontrtfl()}},
+\code{\link[=derive_var_pchg]{derive_var_pchg()}},
+\code{\link[=derive_var_shift]{derive_var_shift()}},
+\code{\link[=derive_vars_crit_flag]{derive_vars_crit_flag()}}
 }
 \concept{der_bds_findings}
 \keyword{der_bds_findings}

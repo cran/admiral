@@ -9,11 +9,19 @@ get_summary_records(dataset, by_vars, filter = NULL, set_values_to = NULL)
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{by_vars} argument are expected to be in the dataset.}
+The variables specified by the \code{by_vars} argument are expected to be in the dataset.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{by_vars}{Grouping variables
 
-Variables to consider for generation of groupwise summary records.}
+Variables to consider for generation of groupwise summary records.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{filter}{Filter condition as logical expression to apply during
 summary calculation. By default, filtering expressions are computed within
@@ -26,6 +34,10 @@ For example,
 values greater than mean of AVAL with in \code{by_vars}.
 \item \code{filter_rows = (dplyr::n() > 2)} will filter n count of \code{by_vars} greater
 than 2.
+}
+
+\describe{
+\item{Default value}{\code{NULL}}
 }}
 
 \item{set_values_to}{Variables to be set
@@ -48,7 +60,11 @@ For example:
     PARAMCD = "TDOSE",
     PARCAT1 = "OVERALL"
   )
-}\if{html}{\out{</div>}}}
+}\if{html}{\out{</div>}}
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 A data frame of derived records.
@@ -149,15 +165,15 @@ get_summary_records(
 \seealso{
 \code{\link[=derive_summary_records]{derive_summary_records()}}, \code{\link[=derive_vars_merged_summary]{derive_vars_merged_summary()}}
 
-Other deprecated: 
-\code{\link{call_user_fun}()},
-\code{\link{date_source}()},
-\code{\link{derive_param_extreme_record}()},
-\code{\link{derive_var_dthcaus}()},
-\code{\link{derive_var_extreme_dt}()},
-\code{\link{derive_var_extreme_dtm}()},
-\code{\link{derive_var_merged_summary}()},
-\code{\link{dthcaus_source}()}
+Other deprecated:
+\code{\link[=call_user_fun]{call_user_fun()}},
+\code{\link[=date_source]{date_source()}},
+\code{\link[=derive_param_extreme_record]{derive_param_extreme_record()}},
+\code{\link[=derive_var_dthcaus]{derive_var_dthcaus()}},
+\code{\link[=derive_var_extreme_dt]{derive_var_extreme_dt()}},
+\code{\link[=derive_var_extreme_dtm]{derive_var_extreme_dtm()}},
+\code{\link[=derive_var_merged_summary]{derive_var_merged_summary()}},
+\code{\link[=dthcaus_source]{dthcaus_source()}}
 }
 \concept{deprecated}
 \keyword{deprecated}

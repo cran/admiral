@@ -9,11 +9,19 @@ compute_dtf(dtc, dt)
 \arguments{
 \item{dtc}{The date character vector (\code{--DTC}).
 
-A character date is expected in a format like \code{yyyy-mm-ddThh:mm:ss} (partial or complete).}
+A character date is expected in a format like \code{yyyy-mm-ddThh:mm:ss} (partial or complete).
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{dt}{The  Date vector to compare.
 
-A date object is expected.}
+A date object is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 The date imputation flag (\verb{*DTF}) (character value of \code{"D"}, \code{"M"} , \code{"Y"} or \code{NA})
@@ -23,7 +31,8 @@ Derive the date imputation flag (\verb{*DTF}) comparing a date character vector
 (\code{--DTC}) with a Date vector (\verb{*DT}).
 }
 \details{
-Usually this computation function can not be used with \verb{\%>\%}.
+This is a vector-oriented helper and is not usually called directly on a data
+frame with \verb{\%>\%}.
 }
 \examples{
 compute_dtf(dtc = "2019-07", dt = as.Date("2019-07-18"))
@@ -35,15 +44,15 @@ compute_dtf(dtc = "2022----T00:00", dt = as.Date("2022-06-01"))
 }
 \seealso{
 Date/Time Computation Functions that returns a vector:
-\code{\link{compute_age_years}()},
-\code{\link{compute_duration}()},
-\code{\link{compute_tmf}()},
-\code{\link{convert_date_to_dtm}()},
-\code{\link{convert_dtc_to_dt}()},
-\code{\link{convert_dtc_to_dtm}()},
-\code{\link{convert_xxtpt_to_hours}()},
-\code{\link{impute_dtc_dt}()},
-\code{\link{impute_dtc_dtm}()}
+\code{\link[=compute_age_years]{compute_age_years()}},
+\code{\link[=compute_duration]{compute_duration()}},
+\code{\link[=compute_tmf]{compute_tmf()}},
+\code{\link[=convert_date_to_dtm]{convert_date_to_dtm()}},
+\code{\link[=convert_dtc_to_dt]{convert_dtc_to_dt()}},
+\code{\link[=convert_dtc_to_dtm]{convert_dtc_to_dtm()}},
+\code{\link[=convert_xxtpt_to_hours]{convert_xxtpt_to_hours()}},
+\code{\link[=impute_dtc_dt]{impute_dtc_dt()}},
+\code{\link[=impute_dtc_dtm]{impute_dtc_dtm()}}
 }
 \concept{com_date_time}
 \keyword{com_date_time}

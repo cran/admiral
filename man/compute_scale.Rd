@@ -15,21 +15,33 @@ compute_scale(
 \arguments{
 \item{source}{A vector of values to be scaled
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{source_range}{The permitted source range
 
 A numeric vector containing two elements is expected, representing the
 lower and upper bounds of the permitted source range. Alternatively, if no
 argument is specified for \code{source_range} and \code{target_range}, no
-transformation will be performed.}
+transformation will be performed.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{target_range}{The target range
 
 A numeric vector containing two elements is expected, representing the
 lower and upper bounds of the target range. Alternatively, if no
 argument is specified for \code{source_range} and \code{target_range}, no
-transformation will be performed.}
+transformation will be performed.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{flip_direction}{Flip direction of the scale?
 
@@ -37,7 +49,12 @@ The transformed values will be reversed within the target range, e.g.
 within the range 0 to 100, 25 would be reversed to 75.
 
 This argument will be ignored if \code{source_range} and \code{target_range} aren't
-specified.}
+specified.
+
+\describe{
+\item{Permitted values}{\code{TRUE}, \code{FALSE}}
+\item{Default value}{\code{FALSE}}
+}}
 
 \item{min_n}{Minimum number of values for computation
 
@@ -45,7 +62,11 @@ The minimum number of non-missing values in source for the computation to
 be carried out. If the number of non-missing values is below \code{min_n},
 the result will be set to missing, i.e. \code{NA}.
 
-A positive integer is expected.}
+A positive integer is expected.
+
+\describe{
+\item{Default value}{\code{1}}
+}}
 }
 \value{
 The average of source transformed to the target range or \code{NA} if
@@ -62,6 +83,9 @@ Returns a numeric value. If source contains less than \code{min_n} values,
 the result is set to \code{NA}. If \code{source_range} and \code{target_range} aren't
 specified, the mean will be computed without any transformation being
 performed.
+
+This is a vector-oriented helper and is not usually called directly on a data
+frame with \verb{\%>\%}.
 }
 \examples{
 compute_scale(
@@ -75,16 +99,16 @@ compute_scale(
 }
 \seealso{
 BDS-Findings Functions that returns a vector:
-\code{\link{compute_bmi}()},
-\code{\link{compute_bsa}()},
-\code{\link{compute_egfr}()},
-\code{\link{compute_framingham}()},
-\code{\link{compute_map}()},
-\code{\link{compute_qtc}()},
-\code{\link{compute_qual_imputation}()},
-\code{\link{compute_qual_imputation_dec}()},
-\code{\link{compute_rr}()},
-\code{\link{transform_range}()}
+\code{\link[=compute_bmi]{compute_bmi()}},
+\code{\link[=compute_bsa]{compute_bsa()}},
+\code{\link[=compute_egfr]{compute_egfr()}},
+\code{\link[=compute_framingham]{compute_framingham()}},
+\code{\link[=compute_map]{compute_map()}},
+\code{\link[=compute_qtc]{compute_qtc()}},
+\code{\link[=compute_qual_imputation]{compute_qual_imputation()}},
+\code{\link[=compute_qual_imputation_dec]{compute_qual_imputation_dec()}},
+\code{\link[=compute_rr]{compute_rr()}},
+\code{\link[=transform_range]{transform_range()}}
 }
 \concept{com_bds_findings}
 \keyword{com_bds_findings}

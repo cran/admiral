@@ -9,19 +9,31 @@ derive_vars_dy(dataset, reference_date, source_vars)
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{reference_date} and \code{source_vars} arguments are expected to be in the dataset.}
+The variables specified by the \code{reference_date} and \code{source_vars} arguments are expected to be in the dataset.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{reference_date}{A date or date-time column, e.g., date of first treatment
 or date-time of last exposure to treatment.
 
 Refer to \code{derive_vars_dt()} to impute and derive a date from a date
-character vector to a date object.}
+character vector to a date object.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{source_vars}{A list of datetime or date variables created using
 \code{exprs()} from which dates are to be extracted. This can either be a list of
 date(time) variables or named \verb{*DY} variables and corresponding \verb{*DT(M)}
 variables e.g. \code{exprs(TRTSDTM, ASTDTM, AENDT)} or \code{exprs(TRTSDT, ASTDTM, AENDT, DEATHDY = DTHDT)}. If the source variable does not end in \verb{*DT(M)}, a
-name for the resulting \verb{*DY} variable must be provided.}
+name for the resulting \verb{*DY} variable must be provided.
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 The input dataset with \verb{*DY} corresponding to the \verb{*DTM} or \verb{*DT}
@@ -33,11 +45,13 @@ Adds relative day variables (\verb{*DY}) to the dataset, e.g., \code{ASTDY} and
 }
 \details{
 The relative day is derived as number of days from the reference
-date to the end date. If it is nonnegative, one is added. I.e., the
+date to the end date. If it is nonnegative, one is added. That is, the
 relative day of the reference date is 1. Unless a name is explicitly
 specified, the name of the resulting relative day variable is generated
 from the source variable name by replacing DT (or DTM as appropriate) with
-DY.
+DY. In the ADaM as in the SDTM, there is no Day 0. If there is a need to
+create a relative day variable that includes Day 0, then its name
+must not end in DY.
 }
 \examples{
 library(tibble)
@@ -78,12 +92,12 @@ derive_vars_dy(
 }
 \seealso{
 Date/Time Derivation Functions that returns variable appended to dataset:
-\code{\link{derive_var_trtdurd}()},
-\code{\link{derive_vars_dt}()},
-\code{\link{derive_vars_dtm}()},
-\code{\link{derive_vars_dtm_to_dt}()},
-\code{\link{derive_vars_dtm_to_tm}()},
-\code{\link{derive_vars_duration}()}
+\code{\link[=derive_var_trtdurd]{derive_var_trtdurd()}},
+\code{\link[=derive_vars_dt]{derive_vars_dt()}},
+\code{\link[=derive_vars_dtm]{derive_vars_dtm()}},
+\code{\link[=derive_vars_dtm_to_dt]{derive_vars_dtm_to_dt()}},
+\code{\link[=derive_vars_dtm_to_tm]{derive_vars_dtm_to_tm()}},
+\code{\link[=derive_vars_duration]{derive_vars_duration()}}
 }
 \concept{der_date_time}
 \keyword{der_date_time}

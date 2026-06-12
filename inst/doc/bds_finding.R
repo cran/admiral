@@ -657,6 +657,7 @@ dataset_vignette(
 )
 
 ## ----eval=TRUE----------------------------------------------------------------
+# Calculate ASEQ (Optional Variable)
 advs <- derive_var_obs_number(
   advs,
   new_var = ASEQ,
@@ -685,4 +686,7 @@ dataset_vignette(
   display_vars = exprs(USUBJID, RFSTDTC, RFENDTC, DTHDTC, DTHFL, AGE, AGEU),
   filter = USUBJID == "01-701-1015"
 )
+
+## ----results='asis', echo=FALSE-----------------------------------------------
+admiral_labels_attrs_section()
 

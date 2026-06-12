@@ -7,10 +7,18 @@
 \method{print}{source}(x, ...)
 }
 \arguments{
-\item{x}{An \code{source} object}
+\item{x}{An \code{source} object
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{...}{If \verb{indent = <numeric value>} is specified the output is indented
-by the specified number of characters.}
+by the specified number of characters.
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 No return value, called for side effects
@@ -23,9 +31,9 @@ print(death_event)
 }
 \seealso{
 Utilities for printing:
-\code{\link{print.adam_templates}()},
-\code{\link{print.duplicates}()},
-\code{\link{print_named_list}()}
+\code{\link[=print.adam_templates]{print.adam_templates()}},
+\code{\link[=print.duplicates]{print.duplicates()}},
+\code{\link[=print_named_list]{print_named_list()}}
 }
 \concept{utils_print}
 \keyword{internal}

@@ -16,17 +16,41 @@ derive_var_shift(
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{from_var} and \code{to_var} arguments are expected to be in the dataset.}
+The variables specified by the \code{from_var} and \code{to_var} arguments are expected to be in the dataset.
 
-\item{new_var}{Name of the character shift variable to create.}
+\describe{
+\item{Default value}{none}
+}}
 
-\item{from_var}{Variable containing value to shift from.}
+\item{new_var}{Name of the character shift variable to create.
 
-\item{to_var}{Variable containing value to shift to.}
+\describe{
+\item{Default value}{none}
+}}
 
-\item{missing_value}{Character string to replace missing values in \code{from_var} or \code{to_var}.}
+\item{from_var}{Variable containing value to shift from.
 
-\item{sep_val}{Character string to concatenate values of \code{from_var} and \code{to_var}.}
+\describe{
+\item{Default value}{none}
+}}
+
+\item{to_var}{Variable containing value to shift to.
+
+\describe{
+\item{Default value}{none}
+}}
+
+\item{missing_value}{Character string to replace missing values in \code{from_var} or \code{to_var}.
+
+\describe{
+\item{Default value}{\code{"NULL"}}
+}}
+
+\item{sep_val}{Character string to concatenate values of \code{from_var} and \code{to_var}.
+
+\describe{
+\item{Default value}{\code{" to "}}
+}}
 }
 \value{
 The input dataset with the character shift variable added
@@ -77,17 +101,16 @@ data \%>\%
 }
 \seealso{
 BDS-Findings Functions that returns variable appended to dataset:
-\code{\link{derive_basetype_records}()},
-\code{\link{derive_var_analysis_ratio}()},
-\code{\link{derive_var_anrind}()},
-\code{\link{derive_var_atoxgr}()},
-\code{\link{derive_var_atoxgr_dir}()},
-\code{\link{derive_var_base}()},
-\code{\link{derive_var_chg}()},
-\code{\link{derive_var_nfrlt}()},
-\code{\link{derive_var_ontrtfl}()},
-\code{\link{derive_var_pchg}()},
-\code{\link{derive_vars_crit_flag}()}
+\code{\link[=derive_var_analysis_ratio]{derive_var_analysis_ratio()}},
+\code{\link[=derive_var_anrind]{derive_var_anrind()}},
+\code{\link[=derive_var_atoxgr]{derive_var_atoxgr()}},
+\code{\link[=derive_var_atoxgr_dir]{derive_var_atoxgr_dir()}},
+\code{\link[=derive_var_base]{derive_var_base()}},
+\code{\link[=derive_var_chg]{derive_var_chg()}},
+\code{\link[=derive_var_nfrlt]{derive_var_nfrlt()}},
+\code{\link[=derive_var_ontrtfl]{derive_var_ontrtfl()}},
+\code{\link[=derive_var_pchg]{derive_var_pchg()}},
+\code{\link[=derive_vars_crit_flag]{derive_vars_crit_flag()}}
 }
 \concept{der_bds_findings}
 \keyword{der_bds_findings}

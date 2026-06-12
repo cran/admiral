@@ -9,39 +9,67 @@ compute_egfr(creat, creatu = "SI", age, weight, sex, race = NULL, method)
 \arguments{
 \item{creat}{Creatinine
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{creatu}{Creatinine Units
 
 A character vector is expected.
 
-Expected Values: \code{"SI"}, \code{"CV"}, \code{"umol/L"}, \code{"mg/dL"}}
+Expected Values: \code{"SI"}, \code{"CV"}, \code{"umol/L"}, \code{"mg/dL"}
+
+\describe{
+\item{Default value}{\code{"SI"}}
+}}
 
 \item{age}{Age (years)
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{weight}{Weight (kg)
 
-A numeric vector is expected if \code{method = "CRCL"}}
+A numeric vector is expected if \code{method = "CRCL"}
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{sex}{Gender
 
 A character vector is expected.
 
-Expected Values: \code{"M"}, \code{"F"}}
+Expected Values: \code{"M"}, \code{"F"}
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{race}{Race
 
 A character vector is expected if \code{method = "MDRD"}
 
-Expected Values: \code{"BLACK OR AFRICAN AMERICAN"} and others}
+Expected Values: \code{"BLACK OR AFRICAN AMERICAN"} and others
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{method}{Method
 
 A character vector is expected.
 
-Expected Values: \code{"CRCL"}, \code{"CKD-EPI"}, \code{"MDRD"}}
+Expected Values: \code{"CRCL"}, \code{"CKD-EPI"}, \code{"MDRD"}
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 A numeric vector of egfr values
@@ -92,6 +120,9 @@ SCr = standardized serum creatinine in mg/dL
 (Note SCr(mg/dL) = Creat(umol/L) / 88.42)
 
 units = mL/min/1.73 m2
+
+This is a vector-oriented helper and is not usually called directly on a data
+frame with \verb{\%>\%}.
 }
 \examples{
 compute_egfr(
@@ -138,16 +169,16 @@ base \%>\%
 }
 \seealso{
 BDS-Findings Functions that returns a vector:
-\code{\link{compute_bmi}()},
-\code{\link{compute_bsa}()},
-\code{\link{compute_framingham}()},
-\code{\link{compute_map}()},
-\code{\link{compute_qtc}()},
-\code{\link{compute_qual_imputation}()},
-\code{\link{compute_qual_imputation_dec}()},
-\code{\link{compute_rr}()},
-\code{\link{compute_scale}()},
-\code{\link{transform_range}()}
+\code{\link[=compute_bmi]{compute_bmi()}},
+\code{\link[=compute_bsa]{compute_bsa()}},
+\code{\link[=compute_framingham]{compute_framingham()}},
+\code{\link[=compute_map]{compute_map()}},
+\code{\link[=compute_qtc]{compute_qtc()}},
+\code{\link[=compute_qual_imputation]{compute_qual_imputation()}},
+\code{\link[=compute_qual_imputation_dec]{compute_qual_imputation_dec()}},
+\code{\link[=compute_rr]{compute_rr()}},
+\code{\link[=compute_scale]{compute_scale()}},
+\code{\link[=transform_range]{transform_range()}}
 }
 \concept{com_bds_findings}
 \keyword{com_bds_findings}

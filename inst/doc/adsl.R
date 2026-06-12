@@ -490,3 +490,6 @@ dataset_vignette(
   display_vars = exprs(USUBJID, TRTSDT, ARM, ACTARM, SAFFL)
 )
 
+## ----results='asis', echo=FALSE-----------------------------------------------
+admiral_labels_attrs_section()
+

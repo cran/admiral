@@ -588,7 +588,7 @@ vignette</a>.</p>
 <p>The function <code>derive_vars_merged()</code> can be used to derive
 the treatment start and end date/times using the <code>ex</code> domain.
 A pre-processing step for <code>ex</code> is required to convert the
-variable <code>EXSTDTC</code> and <code>EXSTDTC</code> to datetime
+variable <code>EXSTDTC</code> and <code>EXENDTC</code> to datetime
 variables and impute missing date or time components. Conversion and
 imputation is done by <code>derive_vars_dtm()</code>.</p>
 <p>Example calls:</p>
@@ -2396,8 +2396,9 @@ v5 file(xpt)</a>.</p></li>
 </ul>
 <p>NOTE: Together with <code>{admiral}</code> these packages comprise an
 End to End pipeline under the umbrella of the <a href="https://github.com/pharmaverse">pharmaverse</a>. An example of
-applying metadata and perform associated checks can be found at the <a href="https://pharmaverse.github.io/examples/adam/adsl">pharmaverse E2E
-example</a>.</p>
+applying metadata and performing associated checks can be found at the
+<a href="https://pharmaverse.github.io/examples/adam/adsl">pharmaverse
+E2E example</a>.</p>
 </div>
 </div>
 <div id="example-script" class="section level1">
@@ -2411,7 +2412,7 @@ example</a>.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>ADSL</td>
+<td><code>ADSL</code></td>
 <td><code>use_ad_template(&quot;ADSL&quot;)</code></td>
 </tr>
 </tbody>

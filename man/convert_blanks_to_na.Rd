@@ -19,7 +19,11 @@ convert_blanks_to_na(x)
 \method{convert_blanks_to_na}{data.frame}(x)
 }
 \arguments{
-\item{x}{Any R object}
+\item{x}{Any R object
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 An object of the same class as the input
@@ -50,8 +54,8 @@ convert_blanks_to_na(df)
 }
 \seealso{
 Utilities for Formatting Observations:
-\code{\link{convert_na_to_blanks}()},
-\code{\link{yn_to_numeric}()}
+\code{\link[=convert_na_to_blanks]{convert_na_to_blanks()}},
+\code{\link[=yn_to_numeric]{yn_to_numeric()}}
 }
 \concept{utils_fmt}
 \keyword{utils_fmt}

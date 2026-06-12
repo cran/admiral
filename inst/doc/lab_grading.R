@@ -19,7 +19,8 @@ adsl <- admiral::admiral_adsl
 lb <- convert_blanks_to_na(lb)
 
 ## ----echo=FALSE---------------------------------------------------------------
-lb <- filter(lb, USUBJID %in% c("01-701-1115", "01-705-1186", "01-705-1349", "01-708-1286", "01-707-1037", "01-716-1024"))
+lb <- filter(lb, USUBJID %in% c("01-701-1115", "01-705-1186", "01-705-1349", "01-708-1286", "01-707-1037", "01-716-1024")) %>%
+  select(-LBORRES, -LBORRESU, -LBORNRLO, -LBORNRHI, -LBSTRESC, -LBBLFL, -LBNRIND, -VISITDY, -LBDY)
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
 atoxgr_criteria_ctcv4 %>%
@@ -117,14 +118,13 @@ adlb <- lb %>%
   mutate(
     PARCAT1 = LBCAT,
     AVAL = LBSTRESN,
-    AVALC = ifelse(
-      is.na(LBSTRESN) | as.character(LBSTRESN) != LBSTRESC,
-      LBSTRESC,
-      NA
-    ),
     ANRLO = LBSTNRLO,
     ANRHI = LBSTNRHI,
-    BASE = AVAL - 10
+    BASE = AVAL - 10,
+    ABLFL = case_when(
+      VISIT == "SCREENING 1" ~ "Y",
+      TRUE ~ NA_character_
+    )
   )
 
 ## ----eval=TRUE----------------------------------------------------------------
@@ -191,6 +191,31 @@ adlb %>%
   filter((ATOXGRL == "1") | (ATOXGRH == "1")) %>%
   dataset_vignette(
     display_vars = exprs(ATOXDSCL, ATOXDSCH, ATOXGRL, ATOXGRH, ATOXGR)
+  )
+
+## ----eval=TRUE----------------------------------------------------------------
+adlb <- adlb %>%
+  derive_var_base(
+    by_vars = exprs(STUDYID, USUBJID, PARAMCD),
+    source_var = ATOXGRL,
+    new_var = BTOXGRL
+  ) %>%
+  derive_var_base(
+    by_vars = exprs(STUDYID, USUBJID, PARAMCD),
+    source_var = ATOXGRH,
+    new_var = BTOXGRH
+  ) %>%
+  derive_var_base(
+    by_vars = exprs(STUDYID, USUBJID, PARAMCD),
+    source_var = ATOXGR,
+    new_var = BTOXGR
+  )
+
+## ----eval=TRUE, echo=FALSE----------------------------------------------------
+adlb %>%
+  filter(PARAMCD == "ALB", USUBJID == "01-705-1349") %>%
+  dataset_vignette(
+    display_vars = exprs(USUBJID, PARAMCD, ABLFL, ATOXGRL, ATOXGRH, ATOXGR, BTOXGRL, BTOXGRH, BTOXGR)
   )
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------

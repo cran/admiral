@@ -7,9 +7,17 @@
 \method{print}{duplicates}(x, ...)
 }
 \arguments{
-\item{x}{A \code{duplicates} object}
+\item{x}{A \code{duplicates} object
 
-\item{...}{Not used}
+\describe{
+\item{Default value}{none}
+}}
+
+\item{...}{Not used
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 No return value, called for side effects
@@ -19,9 +27,9 @@ Print \code{duplicates} Objects
 }
 \seealso{
 Utilities for printing:
-\code{\link{print.adam_templates}()},
-\code{\link{print.source}()},
-\code{\link{print_named_list}()}
+\code{\link[=print.adam_templates]{print.adam_templates()}},
+\code{\link[=print.source]{print.source()}},
+\code{\link[=print_named_list]{print_named_list()}}
 }
 \concept{utils_print}
 \keyword{internal}

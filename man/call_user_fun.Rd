@@ -7,7 +7,11 @@
 call_user_fun(call)
 }
 \arguments{
-\item{call}{Call to be executed}
+\item{call}{Call to be executed
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 The return value of the function call
@@ -18,27 +22,16 @@ The return value of the function call
 Calls a function provided by the user and adds the function call to the error
 message if the call fails.
 }
-\examples{
-call_user_fun(compute_bmi(
-  height = 172,
-  weight = 60
-))
-
-try(call_user_fun(compute_bmi(
-  height = 172,
-  weight = "hallo"
-)))
-}
 \seealso{
-Other deprecated: 
-\code{\link{date_source}()},
-\code{\link{derive_param_extreme_record}()},
-\code{\link{derive_var_dthcaus}()},
-\code{\link{derive_var_extreme_dt}()},
-\code{\link{derive_var_extreme_dtm}()},
-\code{\link{derive_var_merged_summary}()},
-\code{\link{dthcaus_source}()},
-\code{\link{get_summary_records}()}
+Other deprecated:
+\code{\link[=date_source]{date_source()}},
+\code{\link[=derive_param_extreme_record]{derive_param_extreme_record()}},
+\code{\link[=derive_var_dthcaus]{derive_var_dthcaus()}},
+\code{\link[=derive_var_extreme_dt]{derive_var_extreme_dt()}},
+\code{\link[=derive_var_extreme_dtm]{derive_var_extreme_dtm()}},
+\code{\link[=derive_var_merged_summary]{derive_var_merged_summary()}},
+\code{\link[=dthcaus_source]{dthcaus_source()}},
+\code{\link[=get_summary_records]{get_summary_records()}}
 }
 \concept{deprecated}
 \keyword{deprecated}

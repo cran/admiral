@@ -9,19 +9,35 @@ derive_var_analysis_ratio(dataset, numer_var, denom_var, new_var = NULL)
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{numer_var} and \code{denom_var} arguments are expected to be in the dataset.}
+The variables specified by the \code{numer_var} and \code{denom_var} arguments are expected to be in the dataset.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{numer_var}{Variable containing numeric values to be used in the numerator of
-the ratio calculation.}
+the ratio calculation.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{denom_var}{Variable containing numeric values to be used in the denominator of
-the ratio calculation.}
+the ratio calculation.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{new_var}{A user-defined variable that will be appended to the dataset.
 The default behavior will take the denominator variable and prefix it with \code{R2}
 and append to the dataset. Using this argument will override this default behavior.
 
-Default is \code{NULL}.}
+Default is \code{NULL}.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 The input dataset with a ratio variable appended
@@ -71,17 +87,16 @@ data \%>\%
 }
 \seealso{
 BDS-Findings Functions that returns variable appended to dataset:
-\code{\link{derive_basetype_records}()},
-\code{\link{derive_var_anrind}()},
-\code{\link{derive_var_atoxgr}()},
-\code{\link{derive_var_atoxgr_dir}()},
-\code{\link{derive_var_base}()},
-\code{\link{derive_var_chg}()},
-\code{\link{derive_var_nfrlt}()},
-\code{\link{derive_var_ontrtfl}()},
-\code{\link{derive_var_pchg}()},
-\code{\link{derive_var_shift}()},
-\code{\link{derive_vars_crit_flag}()}
+\code{\link[=derive_var_anrind]{derive_var_anrind()}},
+\code{\link[=derive_var_atoxgr]{derive_var_atoxgr()}},
+\code{\link[=derive_var_atoxgr_dir]{derive_var_atoxgr_dir()}},
+\code{\link[=derive_var_base]{derive_var_base()}},
+\code{\link[=derive_var_chg]{derive_var_chg()}},
+\code{\link[=derive_var_nfrlt]{derive_var_nfrlt()}},
+\code{\link[=derive_var_ontrtfl]{derive_var_ontrtfl()}},
+\code{\link[=derive_var_pchg]{derive_var_pchg()}},
+\code{\link[=derive_var_shift]{derive_var_shift()}},
+\code{\link[=derive_vars_crit_flag]{derive_vars_crit_flag()}}
 }
 \concept{der_bds_findings}
 \keyword{der_bds_findings}

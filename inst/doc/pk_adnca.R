@@ -153,7 +153,7 @@ ex_exp <- ex_dates %>%
     lookup_column = CDISC_VALUE,
     keep_source_vars = exprs(
       STUDYID, USUBJID, EVID, EXDOSFRQ, EXDOSFRM,
-      NFRLT, EXDOSE, EXDOSU, EXTRT, ASTDT, ASTDTM, AENDT, AENDTM,
+      NFRLT, EXDOSE, EXDOSU, EXTRT, EXSTDTC, ASTDT, ASTDTM, AENDT, AENDTM,
       VISIT, VISITNUM, VISITDY, TRT01A, TRT01P, DOMAIN, EXSEQ, !!!adsl_vars
     )
   ) %>%
@@ -575,7 +575,7 @@ adpc_chg <- restrict_derivation(
 # ---- Add ASEQ ----
 
 adpc_aseq <- adpc_chg %>%
-  # Calculate ASEQ
+  # Calculate ASEQ (Optional Variable)
   derive_var_obs_number(
     new_var = ASEQ,
     by_vars = exprs(STUDYID, USUBJID),
@@ -822,7 +822,7 @@ adppk_aval <- adppk_aprlt %>%
       EVID == 1 ~ NA_character_,
       TRUE ~ PCSTRESU
     ),
-    UDTC = format_ISO8601(ADTM),
+    UDTC = coalesce(PCDTC, EXSTDTC),
     II = if_else(EVID == 1, 1, 0),
     SS = if_else(EVID == 1, 1, 0)
   )
@@ -1013,4 +1013,7 @@ dataset_vignette(
     USUBJIDN, AGE, SEXN, CREATBL, EVID, AMT, DV, MDV, RECSEQ
   )
 )
+
+## ----results='asis', echo=FALSE-----------------------------------------------
+admiral_labels_attrs_section()
 

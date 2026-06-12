@@ -9,11 +9,19 @@ compute_tmf(dtc, dtm, ignore_seconds_flag = TRUE)
 \arguments{
 \item{dtc}{The date character vector (\code{--DTC}).
 
-A character date is expected in a format like \code{yyyy-mm-ddThh:mm:ss} (partial or complete).}
+A character date is expected in a format like \code{yyyy-mm-ddThh:mm:ss} (partial or complete).
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{dtm}{The Date vector to compare (\verb{*DTM}).
 
-A datetime object is expected.}
+A datetime object is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{ignore_seconds_flag}{ADaM IG states that given SDTM (\code{--DTC}) variable,
 if only hours and minutes are ever collected, and seconds are imputed in
@@ -23,7 +31,12 @@ By default it is assumed that no seconds are collected and \verb{*TMF} shouldn't
 A user can set this to \code{FALSE} if seconds are collected.
 
 The default value of \code{ignore_seconds_flag} is set to \code{TRUE} in
-admiral 1.4.0 and later.}
+admiral 1.4.0 and later.
+
+\describe{
+\item{Permitted values}{\code{TRUE}, \code{FALSE}}
+\item{Default value}{\code{TRUE}}
+}}
 }
 \value{
 The time imputation flag (\verb{*TMF}) (character value of \code{"H"}, \code{"M"} , \code{"S"} or \code{NA})
@@ -33,7 +46,8 @@ Derive the time imputation flag (\verb{*TMF}) comparing a date character vector
 (\code{--DTC}) with a Datetime vector (\verb{*DTM}).
 }
 \details{
-Usually this computation function can not be used with \verb{\%>\%}.
+This is a vector-oriented helper and is not usually called directly on a data
+frame with \verb{\%>\%}.
 }
 \examples{
 library(lubridate)
@@ -52,15 +66,15 @@ compute_tmf(
 }
 \seealso{
 Date/Time Computation Functions that returns a vector:
-\code{\link{compute_age_years}()},
-\code{\link{compute_dtf}()},
-\code{\link{compute_duration}()},
-\code{\link{convert_date_to_dtm}()},
-\code{\link{convert_dtc_to_dt}()},
-\code{\link{convert_dtc_to_dtm}()},
-\code{\link{convert_xxtpt_to_hours}()},
-\code{\link{impute_dtc_dt}()},
-\code{\link{impute_dtc_dtm}()}
+\code{\link[=compute_age_years]{compute_age_years()}},
+\code{\link[=compute_dtf]{compute_dtf()}},
+\code{\link[=compute_duration]{compute_duration()}},
+\code{\link[=convert_date_to_dtm]{convert_date_to_dtm()}},
+\code{\link[=convert_dtc_to_dt]{convert_dtc_to_dt()}},
+\code{\link[=convert_dtc_to_dtm]{convert_dtc_to_dtm()}},
+\code{\link[=convert_xxtpt_to_hours]{convert_xxtpt_to_hours()}},
+\code{\link[=impute_dtc_dt]{impute_dtc_dt()}},
+\code{\link[=impute_dtc_dtm]{impute_dtc_dtm()}}
 }
 \concept{com_date_time}
 \keyword{com_date_time}

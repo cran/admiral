@@ -373,7 +373,10 @@ if the day and the time is unknown.</p>
 or <code>ADY</code> (Analysis Relative Day) are numeric variables. They
 can be derived only if the date or datetime is complete. Therefore
 <code>{admiral}</code> provides imputation functions which fill in
-missing date or time parts according to certain imputation rules.</p>
+missing date or time parts according to certain imputation rules. These
+times and date-times are represented by the <code>POSIXct</code> class
+in R, which stores date and time in seconds, so seconds will always be
+included in the time stamp of a <code>*DTM</code> variable.</p>
 <p>In <code>{admiral}</code> users will primarily use two functions
 <code>derive_vars_dt()</code> and <code>derive_vars_dtm()</code> for
 date and datetime imputations respectively. In all other functions where
@@ -423,10 +426,14 @@ result in invalid dates, e.g.,</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">impute_dtc_dtm</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="st">&quot;2019-02&quot;</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">date_imputation =</span> <span class="st">&quot;02-31&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">date_imputation =</span> <span class="st">&quot;12-31&quot;</span>,</span>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">time_imputation =</span> <span class="st">&quot;00:00:00&quot;</span></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;2019-02-31T00:00:00&quot;</span></span></code></pre></div>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; Error in `impute_dtc_dtm()`:</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; ! Some imputed dates are invalid.</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; ℹ `date_imputation` is set to &quot;12-31&quot;. Are you sure that with this value you</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   are generating all valid dates? E.g. `date_imputation = 31` would impute</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   &quot;2020-02&quot; to &quot;2020-02-31&quot;, which is invalid.</span></span></code></pre></div>
 <p>Therefore the keywords <code>&quot;first&quot;</code> or <code>&quot;last&quot;</code>
 can be specified in <code>date_imputation</code> to request that missing
 parts are replaced by the first or last possible value - giving us a

@@ -7,11 +7,19 @@
 print_named_list(list, indent = 0)
 }
 \arguments{
-\item{list}{A named list}
+\item{list}{A named list
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{indent}{Indent
 
-The output is indented by the specified number of characters.}
+The output is indented by the specified number of characters.
+
+\describe{
+\item{Default value}{\code{0}}
+}}
 }
 \value{
 No return value, called for side effects
@@ -24,9 +32,9 @@ print_named_list(death_event)
 }
 \seealso{
 Utilities for printing:
-\code{\link{print.adam_templates}()},
-\code{\link{print.duplicates}()},
-\code{\link{print.source}()}
+\code{\link[=print.adam_templates]{print.adam_templates()}},
+\code{\link[=print.duplicates]{print.duplicates()}},
+\code{\link[=print.source]{print.source()}}
 }
 \concept{utils_print}
 \keyword{internal}

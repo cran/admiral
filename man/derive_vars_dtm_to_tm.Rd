@@ -9,14 +9,22 @@ derive_vars_dtm_to_tm(dataset, source_vars)
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{source_vars} argument are expected to be in the dataset.}
+The variables specified by the \code{source_vars} argument are expected to be in the dataset.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{source_vars}{A list of datetime variables created using \code{exprs()} from
-which time is to be extracted}
+which time is to be extracted
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 A data frame containing the input dataset with the corresponding time
-(\code{--TM}) variable(s) of all datetime variables (\code{--DTM}) specified in
+(\verb{*TM}) variable(s) of all datetime variables (\verb{*DTM}) specified in
 \code{source_vars} with the correct name.
 }
 \description{
@@ -24,7 +32,7 @@ This function creates time variable(s) as output from datetime variable(s)
 }
 \details{
 The names of the newly added variables are automatically set by replacing the
-\code{--DTM} suffix of the \code{source_vars} with \code{--TM}. The \code{--TM} variables are created
+\verb{*DTM} suffix of the \code{source_vars} with \verb{*TM}. The \verb{*TM} variables are created
 using the \code{{hms}} package.
 }
 \examples{
@@ -56,12 +64,12 @@ adcm \%>\%
 }
 \seealso{
 Date/Time Derivation Functions that returns variable appended to dataset:
-\code{\link{derive_var_trtdurd}()},
-\code{\link{derive_vars_dt}()},
-\code{\link{derive_vars_dtm}()},
-\code{\link{derive_vars_dtm_to_dt}()},
-\code{\link{derive_vars_duration}()},
-\code{\link{derive_vars_dy}()}
+\code{\link[=derive_var_trtdurd]{derive_var_trtdurd()}},
+\code{\link[=derive_vars_dt]{derive_vars_dt()}},
+\code{\link[=derive_vars_dtm]{derive_vars_dtm()}},
+\code{\link[=derive_vars_dtm_to_dt]{derive_vars_dtm_to_dt()}},
+\code{\link[=derive_vars_duration]{derive_vars_duration()}},
+\code{\link[=derive_vars_dy]{derive_vars_dy()}}
 }
 \concept{der_date_time}
 \keyword{der_date_time}

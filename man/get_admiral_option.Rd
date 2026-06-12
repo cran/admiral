@@ -11,7 +11,11 @@ get_admiral_option(option)
 
 As of now, support only available for
 "subject_keys", "signif_digits", and "save_memory".
-See \code{set_admiral_options()} for a description of the options.}
+See \code{set_admiral_options()} for a description of the options.
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 The value of the specified option.
@@ -55,8 +59,8 @@ derive_vars_merged(
 \code{\link[=derive_var_dthcaus]{derive_var_dthcaus()}}, \code{\link[=derive_var_extreme_dtm]{derive_var_extreme_dtm()}}, \code{\link[=derive_vars_period]{derive_vars_period()}},
 \code{\link[=create_period_dataset]{create_period_dataset()}}
 
-Other admiral_options: 
-\code{\link{set_admiral_options}()}
+Other admiral_options:
+\code{\link[=set_admiral_options]{set_admiral_options()}}
 }
 \concept{admiral_options}
 \keyword{admiral_options}

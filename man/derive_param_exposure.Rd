@@ -16,25 +16,42 @@ derive_param_exposure(
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{by_vars} argument are expected to be in the dataset.}
+The variables specified by the \code{by_vars} argument are expected to be in the dataset.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 
 \item{dataset_add}{Additional dataset
 
 The variables specified for \code{by_vars}, \code{analysis_var}, \code{PARAMCD},
 alongside either \code{ASTDTM} and \code{AENDTM} or \code{ASTDT} and \code{AENDT} are also expected.
 Observations from the specified dataset are going to be used to calculate and added
-as new records to the input dataset (\code{dataset}).}
+as new records to the input dataset (\code{dataset}).
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{by_vars}{Grouping variables
 
 For each group defined by \code{by_vars} an observation is added to the output
 dataset. Only variables specified in \code{by_vars} will be populated
-in the newly created records.}
+in the newly created records.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{input_code}{Required parameter code
 
 The observations where \code{PARAMCD} equals the specified value are considered to compute the
-summary record.}
+summary record.
+
+\describe{
+\item{Permitted values}{A character of \code{PARAMCD} value}
+\item{Default value}{none}
+}}
 
 \item{filter_add}{Filter condition as logical expression to apply during
 summary calculation. By default, filtering expressions are computed within
@@ -47,6 +64,10 @@ For example,
 values greater than mean of \code{AVAL} with in \code{by_vars}.
 \item \code{filter_add = (dplyr::n() > 2)} will filter n count of \code{by_vars} greater
 than 2.
+}
+
+\describe{
+\item{Default value}{\code{NULL}}
 }}
 
 \item{set_values_to}{Variable-value pairs
@@ -57,6 +78,11 @@ Set a list of variables to some specified value for the new observation(s)
 \item RHS refers to the values to set to the variable. This can be a string, a symbol, a numeric
 value, \code{NA}, or an expression.
 (e.g.  \code{exprs(PARAMCD = "TDOSE",PARCAT1 = "OVERALL")}).
+}
+
+\describe{
+\item{Permitted values}{List of variable-value pairs}
+\item{Default value}{\code{NULL}}
 }}
 }
 \value{
@@ -153,22 +179,23 @@ adex \%>\%
 }
 \seealso{
 BDS-Findings Functions for adding Parameters/Records:
-\code{\link{default_qtc_paramcd}()},
-\code{\link{derive_expected_records}()},
-\code{\link{derive_extreme_event}()},
-\code{\link{derive_extreme_records}()},
-\code{\link{derive_locf_records}()},
-\code{\link{derive_param_bmi}()},
-\code{\link{derive_param_bsa}()},
-\code{\link{derive_param_computed}()},
-\code{\link{derive_param_doseint}()},
-\code{\link{derive_param_exist_flag}()},
-\code{\link{derive_param_framingham}()},
-\code{\link{derive_param_map}()},
-\code{\link{derive_param_qtc}()},
-\code{\link{derive_param_rr}()},
-\code{\link{derive_param_wbc_abs}()},
-\code{\link{derive_summary_records}()}
+\code{\link[=default_qtc_paramcd]{default_qtc_paramcd()}},
+\code{\link[=derive_basetype_records]{derive_basetype_records()}},
+\code{\link[=derive_expected_records]{derive_expected_records()}},
+\code{\link[=derive_extreme_event]{derive_extreme_event()}},
+\code{\link[=derive_extreme_records]{derive_extreme_records()}},
+\code{\link[=derive_locf_records]{derive_locf_records()}},
+\code{\link[=derive_param_bmi]{derive_param_bmi()}},
+\code{\link[=derive_param_bsa]{derive_param_bsa()}},
+\code{\link[=derive_param_computed]{derive_param_computed()}},
+\code{\link[=derive_param_doseint]{derive_param_doseint()}},
+\code{\link[=derive_param_exist_flag]{derive_param_exist_flag()}},
+\code{\link[=derive_param_framingham]{derive_param_framingham()}},
+\code{\link[=derive_param_map]{derive_param_map()}},
+\code{\link[=derive_param_qtc]{derive_param_qtc()}},
+\code{\link[=derive_param_rr]{derive_param_rr()}},
+\code{\link[=derive_param_wbc_abs]{derive_param_wbc_abs()}},
+\code{\link[=derive_summary_records]{derive_summary_records()}}
 }
 \concept{der_prm_bds_findings}
 \keyword{der_prm_bds_findings}

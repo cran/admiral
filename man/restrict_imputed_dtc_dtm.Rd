@@ -11,9 +11,18 @@ restrict_imputed_dtc_dtm(dtc, imputed_dtc, min_dates, max_dates)
 
 A character date is expected in a format like \code{yyyy-mm-dd} or
 \code{yyyy-mm-ddThh:mm:ss}. Trailing components can be omitted and \code{-} is a
-valid "missing" value for any component.}
+valid "missing" value for any component.
 
-\item{imputed_dtc}{The imputed \code{--DTC} date}
+\describe{
+\item{Permitted values}{a character date variable}
+\item{Default value}{none}
+}}
+
+\item{imputed_dtc}{The imputed \code{--DTC} date
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{min_dates}{Minimum dates
 
@@ -43,7 +52,12 @@ have changed the month although it is not missing (in the \code{dtc} date).
 
 For date variables (not datetime) in the list the time is imputed to
 \code{"00:00:00"}. Specifying date variables makes sense only if the date is
-imputed. If only time is imputed, date variables do not affect the result.}
+imputed. If only time is imputed, date variables do not affect the result.
+
+\describe{
+\item{Permitted values}{a list of dates, e.g. \code{list(ymd_hms("2021-07-01T04:03:01"), ymd_hms("2022-05-12T13:57:23"))}}
+\item{Default value}{\code{NULL}}
+}}
 
 \item{max_dates}{Maximum dates
 
@@ -54,7 +68,12 @@ considered. A date or date-time object is expected.
 
 For date variables (not datetime) in the list the time is imputed to
 \code{"23:59:59"}. Specifying date variables makes sense only if the date is
-imputed. If only time is imputed, date variables do not affect the result.}
+imputed. If only time is imputed, date variables do not affect the result.
+
+\describe{
+\item{Permitted values}{a list of dates, e.g. \code{list(ymd_hms("2021-07-01T04:03:01"), ymd_hms("2022-05-12T13:57:23"))}}
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 \itemize{
@@ -69,16 +88,21 @@ the minimum or maximum dates.
 \description{
 Restrict Imputed \code{--DTC} date to Minimum/Maximum Dates
 }
+\details{
+The function will throw an error if imputation rules cause an
+invalid datetime (e.g. "2020-02-01T25:00:00") to be generated. In this case,
+the user should adjust the imputation rules.
+}
 \seealso{
 \code{\link[=impute_dtc_dtm]{impute_dtc_dtm()}}, \code{\link[=impute_dtc_dt]{impute_dtc_dt()}}
 
 Utilities used for date imputation:
-\code{\link{dt_level}()},
-\code{\link{dtm_level}()},
-\code{\link{get_imputation_target_date}()},
-\code{\link{get_imputation_target_time}()},
-\code{\link{get_partialdatetime}()},
-\code{\link{restrict_imputed_dtc_dt}()}
+\code{\link[=dt_level]{dt_level()}},
+\code{\link[=dtm_level]{dtm_level()}},
+\code{\link[=get_imputation_target_date]{get_imputation_target_date()}},
+\code{\link[=get_imputation_target_time]{get_imputation_target_time()}},
+\code{\link[=get_partialdatetime]{get_partialdatetime()}},
+\code{\link[=restrict_imputed_dtc_dt]{restrict_imputed_dtc_dt()}}
 }
 \concept{utils_impute}
 \keyword{internal}

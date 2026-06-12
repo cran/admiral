@@ -7,17 +7,26 @@
 get_imputation_targets(partial, date_imputation = NULL, time_imputation = NULL)
 }
 \arguments{
-\item{partial}{A list of partial date/time components.}
+\item{partial}{A list of partial date/time components.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{date_imputation}{The value to impute the day/month when a datepart is
 missing.
 
-A character value is expected, either as a
+A character value is expected, as a:
 \itemize{
 \item format with month and day specified as \code{"mm-dd"}: e.g. \code{"06-15"} for the 15th
 of June,
+\item format with day specified as \code{"dd"}: e.g. \code{"15"} for the 15th day of a month
 \item or as a keyword: \code{"first"}, \code{"mid"}, \code{"last"} to impute to the first/mid/last
 day/month.
+}
+
+\describe{
+\item{Default value}{none}
 }}
 
 \item{time_imputation}{The value to impute the time when a timepart is
@@ -28,6 +37,10 @@ A character value is expected, either as a
 \item format with hour, min and sec specified as \code{"hh:mm:ss"}: e.g. \code{"00:00:00"}
 for the start of the day,
 \item or as a keyword: \code{"first"},\code{"last"} to impute to the start/end of a day.
+}
+
+\describe{
+\item{Default value}{none}
 }}
 }
 \value{

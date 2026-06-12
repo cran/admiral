@@ -2219,14 +2219,17 @@ categorization variables.</p>
 <h2>Assign <code>ASEQ</code></h2>
 <p>The <code>{admiral}</code> function
 <code>derive_var_obs_number()</code> can be used to derive
-<code>ASEQ</code>. An example call is:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>adex <span class="ot">&lt;-</span> <span class="fu">derive_var_obs_number</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  adex,</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">new_var =</span> ASEQ,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>),</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="at">order =</span> <span class="fu">exprs</span>(PARCAT1, ASTDT, VISIT, VISITNUM, EXSEQ, PARAMN),</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="at">check_type =</span> <span class="st">&quot;error&quot;</span></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>)</span></code></pre></div>
+<code>ASEQ</code>. Note that creating <code>ASEQ</code> is not required
+for all ADaM datasets according to the ADaM IG, and this is just for
+demonstration purpose. An example call is:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># Calculate ASEQ (Optional Variable)</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>adex <span class="ot">&lt;-</span> <span class="fu">derive_var_obs_number</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  adex,</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">new_var =</span> ASEQ,</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>),</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="at">order =</span> <span class="fu">exprs</span>(PARCAT1, ASTDT, VISIT, VISITNUM, EXSEQ, PARAMN),</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  <span class="at">check_type =</span> <span class="st">&quot;error&quot;</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2363,8 +2366,10 @@ frame, perform data set level validation checks and convert into a <a href="http
 v5 file(xpt)</a>.</p></li>
 </ul>
 <p>NOTE: Together with <code>{admiral}</code> these packages comprise an
-End to End pipeline under the umbrella of the <a href="https://pharmaverse.github.io/examples/adam/adsl">pharmaverse E2E
-example</a>.</p>
+End to End pipeline under the umbrella of the <a href="https://github.com/pharmaverse">pharmaverse</a>. An example of
+applying metadata and performing associated checks can be found at the
+<a href="https://pharmaverse.github.io/examples/adam/adsl">pharmaverse
+E2E example</a>.</p>
 </div>
 </div>
 <div id="example" class="section level1">
@@ -2378,7 +2383,7 @@ example</a>.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>ADEX</td>
+<td><code>ADEX</code></td>
 <td><code>use_ad_template(&quot;ADEX&quot;)</code></td>
 </tr>
 </tbody>

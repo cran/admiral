@@ -366,6 +366,7 @@ adex %>%
   dataset_vignette(display_vars = exprs(USUBJID, VISIT, PARCAT1, PARAMCD, AVAL, AVALCAT1))
 
 ## ----eval=TRUE, echo=TRUE-----------------------------------------------------
+# Calculate ASEQ (Optional Variable)
 adex <- derive_var_obs_number(
   adex,
   new_var = ASEQ,
@@ -386,4 +387,7 @@ adex <- adex %>%
     dataset_add = select(adsl, !!!negate_vars(adsl_vars)),
     by_vars = get_admiral_option("subject_keys")
   )
+
+## ----results='asis', echo=FALSE-----------------------------------------------
+admiral_labels_attrs_section()
 

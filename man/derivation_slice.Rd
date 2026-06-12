@@ -8,11 +8,19 @@ derivation_slice(filter, args = NULL)
 }
 \arguments{
 \item{filter}{An unquoted condition for defining the observations of the
-slice}
+slice
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{args}{Arguments of the derivation to be used for the slice
 
-A \code{params()} object is expected.}
+A \code{params()} object is expected.
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 An object of class \code{derivation_slice}
@@ -24,9 +32,9 @@ Create a \code{derivation_slice} object as input for \code{slice_derivation()}.
 \code{\link[=slice_derivation]{slice_derivation()}}, \code{\link[=params]{params()}}
 
 Higher Order Functions:
-\code{\link{call_derivation}()},
-\code{\link{restrict_derivation}()},
-\code{\link{slice_derivation}()}
+\code{\link[=call_derivation]{call_derivation()}},
+\code{\link[=restrict_derivation]{restrict_derivation()}},
+\code{\link[=slice_derivation]{slice_derivation()}}
 }
 \concept{high_order_function}
 \keyword{high_order_function}

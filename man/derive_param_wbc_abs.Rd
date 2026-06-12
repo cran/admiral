@@ -22,34 +22,70 @@ The variables specified by the \code{by_vars} argument are expected to be in the
 \code{PARAMCD}, and \code{AVAL} are expected as well.
 
 The variable specified by \code{by_vars} and \code{PARAMCD} must be a unique key of
-the input dataset, and to the parameters specified by \code{wbc_code} and \code{diff_code}.}
+the input dataset, and to the parameters specified by \code{wbc_code} and \code{diff_code}.
 
-\item{by_vars}{Grouping variables}
+\describe{
+\item{Default value}{none}
+}}
+
+\item{by_vars}{Grouping variables
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{set_values_to}{Variables to set
 
 A named list returned by \code{exprs()} defining the variables to be set for the
 new parameter, e.g. \code{exprs(PARAMCD = "LYMPH", PARAM = "Lymphocytes Abs (10^9/L)")} is
-expected.}
+expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{get_unit_expr}{An expression providing the unit of the parameter
 
-The result is used to check the units of the input parameters.}
+The result is used to check the units of the input parameters.
 
-\item{wbc_unit}{A string containing the required unit of the WBC parameter}
+\describe{
+\item{Permitted values}{a variable containing unit from the input dataset, or a function call,
+for example, \code{get_unit_expr = extract_unit(PARAM)}.}
+\item{Default value}{none}
+}}
+
+\item{wbc_unit}{A string containing the required unit of the WBC parameter
+
+\describe{
+\item{Default value}{\code{"10^9/L"}}
+}}
 
 \item{wbc_code}{White Blood Cell (WBC) parameter
 
 The observations where \code{PARAMCD} equals the specified value are considered
-as the WBC absolute results to use for converting the differentials.}
+as the WBC absolute results to use for converting the differentials.
+
+\describe{
+\item{Permitted values}{character value}
+\item{Default value}{\code{"WBC"}}
+}}
 
 \item{diff_code}{white blood differential parameter
 
 The observations where \code{PARAMCD} equals the specified value are considered
 as the white blood differential lab results in fraction or percentage value to be converted
-into absolute value.}
+into absolute value.
 
-\item{diff_type}{A string specifying the type of differential}
+\describe{
+\item{Default value}{none}
+}}
+
+\item{diff_type}{A string specifying the type of differential
+
+\describe{
+\item{Permitted values}{\code{"percent"}, \code{"fraction"}}
+\item{Default value}{\code{"fraction"}}
+}}
 }
 \value{
 The input dataset with the new parameter added
@@ -101,22 +137,23 @@ derive_param_wbc_abs(
 }
 \seealso{
 BDS-Findings Functions for adding Parameters/Records:
-\code{\link{default_qtc_paramcd}()},
-\code{\link{derive_expected_records}()},
-\code{\link{derive_extreme_event}()},
-\code{\link{derive_extreme_records}()},
-\code{\link{derive_locf_records}()},
-\code{\link{derive_param_bmi}()},
-\code{\link{derive_param_bsa}()},
-\code{\link{derive_param_computed}()},
-\code{\link{derive_param_doseint}()},
-\code{\link{derive_param_exist_flag}()},
-\code{\link{derive_param_exposure}()},
-\code{\link{derive_param_framingham}()},
-\code{\link{derive_param_map}()},
-\code{\link{derive_param_qtc}()},
-\code{\link{derive_param_rr}()},
-\code{\link{derive_summary_records}()}
+\code{\link[=default_qtc_paramcd]{default_qtc_paramcd()}},
+\code{\link[=derive_basetype_records]{derive_basetype_records()}},
+\code{\link[=derive_expected_records]{derive_expected_records()}},
+\code{\link[=derive_extreme_event]{derive_extreme_event()}},
+\code{\link[=derive_extreme_records]{derive_extreme_records()}},
+\code{\link[=derive_locf_records]{derive_locf_records()}},
+\code{\link[=derive_param_bmi]{derive_param_bmi()}},
+\code{\link[=derive_param_bsa]{derive_param_bsa()}},
+\code{\link[=derive_param_computed]{derive_param_computed()}},
+\code{\link[=derive_param_doseint]{derive_param_doseint()}},
+\code{\link[=derive_param_exist_flag]{derive_param_exist_flag()}},
+\code{\link[=derive_param_exposure]{derive_param_exposure()}},
+\code{\link[=derive_param_framingham]{derive_param_framingham()}},
+\code{\link[=derive_param_map]{derive_param_map()}},
+\code{\link[=derive_param_qtc]{derive_param_qtc()}},
+\code{\link[=derive_param_rr]{derive_param_rr()}},
+\code{\link[=derive_summary_records]{derive_summary_records()}}
 }
 \concept{der_prm_bds_findings}
 \keyword{der_prm_bds_findings}

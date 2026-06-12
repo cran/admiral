@@ -8,23 +8,36 @@ use_ad_template(
   adam_name = "adsl",
   save_path = paste0("./", adam_name, ".R"),
   package = "admiral",
-  overwrite = FALSE,
-  open = interactive()
+  overwrite = FALSE
 )
 }
 \arguments{
 \item{adam_name}{An ADaM dataset name. You can use any of the available
 dataset names
 \code{"ADAB"}, \code{"ADAE"}, \code{"ADCM"}, \code{"ADEG"}, \code{"ADEX"}, \code{"ADLB"}, \code{"ADLBHY"}, \code{"ADMH"}, \code{"ADPC"}, \code{"ADPP"}, \code{"ADPPK"}, \code{"ADSL"}, \code{"ADVS"}.
-The dataset name is case-insensitive. The default dataset name is \code{"ADSL"}.}
+The dataset name is case-insensitive. The default dataset name is \code{"ADSL"}.
 
-\item{save_path}{Path to save the script.}
+\describe{
+\item{Default value}{\code{"adsl"}}
+}}
 
-\item{package}{The R package in which to look for templates. By default \code{"admiral"}.}
+\item{save_path}{Path to save the script.
 
-\item{overwrite}{Whether to overwrite an existing file named \code{save_path}.}
+\describe{
+\item{Default value}{\code{paste0("./", adam_name, ".R")}}
+}}
 
-\item{open}{Whether to open the script right away.}
+\item{package}{The R package in which to look for templates. By default \code{"admiral"}.
+
+\describe{
+\item{Default value}{\code{"admiral"}}
+}}
+
+\item{overwrite}{Whether to overwrite an existing file named \code{save_path}.
+
+\describe{
+\item{Default value}{\code{FALSE}}
+}}
 }
 \value{
 No return values, called for side effects
@@ -43,7 +56,7 @@ if (interactive()) {
 }
 \seealso{
 Utilities used for examples and template scripts:
-\code{\link{list_all_templates}()}
+\code{\link[=list_all_templates]{list_all_templates()}}
 }
 \concept{utils_examples}
 \keyword{utils_examples}

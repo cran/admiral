@@ -19,7 +19,12 @@ impute_dtc_dtm(
 
 A character date is expected in a format like \code{yyyy-mm-dd} or
 \code{yyyy-mm-ddThh:mm:ss}. Trailing components can be omitted and \code{-} is a
-valid "missing" value for any component.}
+valid "missing" value for any component.
+
+\describe{
+\item{Permitted values}{a character date variable}
+\item{Default value}{none}
+}}
 
 \item{highest_imputation}{Highest imputation level
 
@@ -28,36 +33,52 @@ value are imputed if they are missing. All components up to the specified
 level are imputed.
 
 If a component at a higher level than the highest imputation level is
-missing, \code{NA_character_} is returned. For example, for \code{highest_imputation = "D"} \code{"2020"} results in \code{NA_character_} because the month is missing.
+missing, \code{NA} is returned. For example, for \code{highest_imputation = "D"}
+\code{"2020"} results in \code{NA} because the month is missing.
 
 If \code{"n"} is specified, no imputation is performed, i.e., if any component is
-missing, \code{NA_character_} is returned.
+missing, \code{NA} is returned.
 
 If \code{"Y"} is specified, \code{date_imputation} should be \code{"first"} or \code{"last"}
 and \code{min_dates} or \code{max_dates} should be specified respectively. Otherwise,
-\code{NA_character_} is returned if the year component is missing.}
+\code{NA} is returned if the year component is missing.
+
+\describe{
+\item{Permitted values}{\code{"Y"} (year, highest level), \code{"M"} (month), \code{"D"}
+(day), \code{"h"} (hour), \code{"m"} (minute), \code{"s"} (second), \code{"n"} (none, lowest
+level)}
+\item{Default value}{\code{"h"}}
+}}
 
 \item{date_imputation}{The value to impute the day/month when a datepart is
 missing.
 
 A character value is expected.
 \itemize{
-\item If  \code{highest_imputation} is \code{"M"}, month and day can be
-specified as \code{"mm-dd"}: e.g. \code{"06-15"} for the 15th of June
-\item When  \code{highest_imputation} is \code{"M"} or  \code{"D"}, the following keywords are available:
-\code{"first"}, \code{"mid"}, \code{"last"} to impute to the first/mid/last
-day/month. If \code{"mid"} is specified, missing components are imputed as the
-middle of the possible range:
+\item The\code{"first"} and \code{"last"} keywords allow imputation to the first/last
+day/month. They can also be used to impute the year if used in conjunction
+with the \code{min_dates} or \code{max_dates} arguments. Some examples of this are available
+\href{https://pharmaverse.github.io/admiral/cran-release/articles/imputation.html#minimummaximum-dates}{here}.
+\item When \code{highest_imputation} is \code{"M"} or \code{"D"}, the \code{"mid"} keyword can also be
+specified to impute missing components to the middle of the possible range:
 \itemize{
 \item If both month and day are missing, they are imputed as \code{"06-30"}
 (middle of the year).
 \item If only day is missing, it is imputed as \code{"15"} (middle of the month).
 }
+\item \code{"<dd>"} can be specified only if \code{highest_imputation = "D"}. Missing days are
+imputed by the specified day, e.g. \code{"10"} for the 10th day of the month.
+The specified day should be valid for all months as otherwise an error might be
+issued. For example, \code{date_imputation = "30"} results in an invalid date of
+"2024-02-30" for the partial date "2024-02".
+\item \code{"<mm>-<dd>"} can be specified only if \code{highest_imputation} is \code{"M"},  e.g. \code{"06-15"}
+for the 15th of June.
 }
 
-The year can not be specified; for imputing the year
-\code{"first"} or \code{"last"} together with \code{min_dates} or \code{max_dates} argument can
-be used (see examples).}
+\describe{
+\item{Permitted values}{a key-word, i.e. \code{"first"}, \code{"mid"}, \code{"last"}, or \code{"<mm>-<dd>"} or \code{"<dd>"}}
+\item{Default value}{\code{"first"}}
+}}
 
 \item{time_imputation}{The value to impute the time when a timepart is
 missing.
@@ -69,7 +90,12 @@ for the start of the day,
 \item or as a keyword: \code{"first"},\code{"last"} to impute to the start/end of a day.
 }
 
-The argument is ignored if \code{highest_imputation = "n"}.}
+The argument is ignored if \code{highest_imputation = "n"}.
+
+\describe{
+\item{Permitted values}{\code{"first"}, \code{"last"}, or user-defined}
+\item{Default value}{\code{"first"}}
+}}
 
 \item{min_dates}{Minimum dates
 
@@ -99,7 +125,12 @@ have changed the month although it is not missing (in the \code{dtc} date).
 
 For date variables (not datetime) in the list the time is imputed to
 \code{"00:00:00"}. Specifying date variables makes sense only if the date is
-imputed. If only time is imputed, date variables do not affect the result.}
+imputed. If only time is imputed, date variables do not affect the result.
+
+\describe{
+\item{Permitted values}{a list of dates, e.g. \code{list(ymd_hms("2021-07-01T04:03:01"), ymd_hms("2022-05-12T13:57:23"))}}
+\item{Default value}{\code{NULL}}
+}}
 
 \item{max_dates}{Maximum dates
 
@@ -110,14 +141,24 @@ considered. A date or date-time object is expected.
 
 For date variables (not datetime) in the list the time is imputed to
 \code{"23:59:59"}. Specifying date variables makes sense only if the date is
-imputed. If only time is imputed, date variables do not affect the result.}
+imputed. If only time is imputed, date variables do not affect the result.
+
+\describe{
+\item{Permitted values}{a list of dates, e.g. \code{list(ymd_hms("2021-07-01T04:03:01"), ymd_hms("2022-05-12T13:57:23"))}}
+\item{Default value}{\code{NULL}}
+}}
 
 \item{preserve}{Preserve lower level date/time part when higher order part
 is missing, e.g. preserve day if month is missing or
 preserve minute when hour is missing.
 
 For example \code{"2019---07"} would return \verb{"2019-06-07} if \code{preserve = TRUE}
-(and \code{date_imputation = "mid"}).}
+(and \code{date_imputation = "mid"}).
+
+\describe{
+\item{Permitted values}{\code{TRUE}, \code{FALSE}}
+\item{Default value}{\code{FALSE}}
+}}
 }
 \value{
 A character vector
@@ -127,7 +168,8 @@ Imputation partial date/time portion of a \code{--DTC} variable. based on user
 input.
 }
 \details{
-Usually this computation function can not be used with \verb{\%>\%}.
+This is a vector-oriented helper and is not usually called directly on a data
+frame with \verb{\%>\%}.
 }
 \examples{
 library(lubridate)
@@ -213,15 +255,15 @@ impute_dtc_dtm(
 }
 \seealso{
 Date/Time Computation Functions that returns a vector:
-\code{\link{compute_age_years}()},
-\code{\link{compute_dtf}()},
-\code{\link{compute_duration}()},
-\code{\link{compute_tmf}()},
-\code{\link{convert_date_to_dtm}()},
-\code{\link{convert_dtc_to_dt}()},
-\code{\link{convert_dtc_to_dtm}()},
-\code{\link{convert_xxtpt_to_hours}()},
-\code{\link{impute_dtc_dt}()}
+\code{\link[=compute_age_years]{compute_age_years()}},
+\code{\link[=compute_dtf]{compute_dtf()}},
+\code{\link[=compute_duration]{compute_duration()}},
+\code{\link[=compute_tmf]{compute_tmf()}},
+\code{\link[=convert_date_to_dtm]{convert_date_to_dtm()}},
+\code{\link[=convert_dtc_to_dt]{convert_dtc_to_dt()}},
+\code{\link[=convert_dtc_to_dtm]{convert_dtc_to_dtm()}},
+\code{\link[=convert_xxtpt_to_hours]{convert_xxtpt_to_hours()}},
+\code{\link[=impute_dtc_dt]{impute_dtc_dt()}}
 }
 \concept{com_date_time}
 \keyword{com_date_time}

@@ -1037,7 +1037,7 @@ baseline variables can be derived:</p>
 <span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>    <span class="at">derivation =</span> derive_var_pchg,</span>
 <span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a>    <span class="at">filter =</span> AVISITN <span class="sc">&gt;</span> <span class="dv">0</span></span>
 <span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>  <span class="co"># Derive sequence number</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>  <span class="co"># Derive sequence number (Optional Variable)</span></span>
 <span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>  <span class="fu">derive_var_obs_number</span>(</span>
 <span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID),</span>
 <span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(PARAMCD, ADT),</span>
@@ -1179,7 +1179,7 @@ However, it might be useful to create flags or categorization variables
 in <code>ADQS</code>. For example:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Create AVALCATy lookup table</span></span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>avalcat_lookup <span class="ot">&lt;-</span> <span class="fu">exprs</span>(</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="sc">~</span>PARAMCD, <span class="sc">~</span>condition, <span class="sc">~</span>AVALCAT1, <span class="sc">~</span>AVALCAT1N,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="sc">~</span>PARAMCD, <span class="sc">~</span>condition, <span class="sc">~</span>AVALCAT1, <span class="sc">~</span>AVALCA1N,</span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="st">&quot;GDS02TS&quot;</span>, AVAL <span class="sc">&lt;=</span> <span class="dv">5</span>, <span class="st">&quot;Normal&quot;</span>, <span class="dv">0</span><span class="dt">L</span>,</span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="st">&quot;GDS02TS&quot;</span>, AVAL <span class="sc">&lt;=</span> <span class="dv">10</span> <span class="sc">&amp;</span> AVAL <span class="sc">&gt;</span> <span class="dv">5</span>, <span class="st">&quot;Possible Depression&quot;</span>, <span class="dv">1</span><span class="dt">L</span>,</span>
 <span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="st">&quot;GDS02TS&quot;</span>, AVAL <span class="sc">&gt;</span> <span class="dv">10</span>, <span class="st">&quot;Likely Depression&quot;</span>, <span class="dv">2</span><span class="dt">L</span></span>
@@ -1187,9 +1187,9 @@ in <code>ADQS</code>. For example:</p>
 <span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co"># Create CHGCAT1 lookup table</span></span>
 <span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>chgcat_lookup <span class="ot">&lt;-</span> <span class="fu">exprs</span>(</span>
 <span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="sc">~</span>condition, <span class="sc">~</span>CHGCAT1,</span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  AVALCAT1N <span class="sc">&gt;</span> BASECA1N, <span class="st">&quot;WORSENED&quot;</span>,</span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  AVALCAT1N <span class="sc">==</span> BASECA1N, <span class="st">&quot;NO CHANGE&quot;</span>,</span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  AVALCAT1N <span class="sc">&lt;</span> BASECA1N, <span class="st">&quot;IMPROVED&quot;</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  AVALCA1N <span class="sc">&gt;</span> BASECA1N, <span class="st">&quot;WORSENED&quot;</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  AVALCA1N <span class="sc">==</span> BASECA1N, <span class="st">&quot;NO CHANGE&quot;</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  AVALCA1N <span class="sc">&lt;</span> BASECA1N, <span class="st">&quot;IMPROVED&quot;</span></span>
 <span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>)</span>
 <span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a></span>
 <span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>adgdssf <span class="ot">&lt;-</span> adgdssf <span class="sc">%&gt;%</span></span>
@@ -1204,7 +1204,7 @@ in <code>ADQS</code>. For example:</p>
 <span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>  <span class="fu">derive_var_base</span>(</span>
 <span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
-<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>    <span class="at">source_var =</span> AVALCAT1N,</span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>    <span class="at">source_var =</span> AVALCA1N,</span>
 <span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>    <span class="at">new_var =</span> BASECA1N</span>
 <span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>  <span class="fu">derive_vars_cat</span>(</span>

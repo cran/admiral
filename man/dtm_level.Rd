@@ -7,7 +7,14 @@
 dtm_level(level)
 }
 \arguments{
-\item{level}{Datetime level}
+\item{level}{Datetime level
+
+\describe{
+\item{Permitted values}{\code{"Y"} (year, highest level), \code{"M"} (month), \code{"D"}
+(day), \code{"h"} (hour), \code{"m"} (minute), \code{"s"} (second, lowest level), \code{"n"}
+(none)}
+\item{Default value}{none}
+}}
 }
 \value{
 A \code{dtm_level} object
@@ -33,12 +40,12 @@ level_day > level_hour # TRUE, because "D" is larger than "h".
 }
 \seealso{
 Utilities used for date imputation:
-\code{\link{dt_level}()},
-\code{\link{get_imputation_target_date}()},
-\code{\link{get_imputation_target_time}()},
-\code{\link{get_partialdatetime}()},
-\code{\link{restrict_imputed_dtc_dt}()},
-\code{\link{restrict_imputed_dtc_dtm}()}
+\code{\link[=dt_level]{dt_level()}},
+\code{\link[=get_imputation_target_date]{get_imputation_target_date()}},
+\code{\link[=get_imputation_target_time]{get_imputation_target_time()}},
+\code{\link[=get_partialdatetime]{get_partialdatetime()}},
+\code{\link[=restrict_imputed_dtc_dt]{restrict_imputed_dtc_dt()}},
+\code{\link[=restrict_imputed_dtc_dtm]{restrict_imputed_dtc_dtm()}}
 }
 \concept{utils_impute}
 \keyword{internal}

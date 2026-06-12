@@ -19,21 +19,39 @@ filter_relative(
 \arguments{
 \item{dataset}{Input dataset
 
-The variables specified by the \code{by_vars} and \code{order} arguments are expected to be in the dataset.}
+The variables specified by the \code{by_vars} and \code{order} arguments are expected to be in the dataset.
 
-\item{by_vars}{Grouping variables}
+\describe{
+\item{Default value}{none}
+}}
+
+\item{by_vars}{Grouping variables
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{order}{Sort order
 
 Within each by group the observations are ordered by the specified order.
 
-For handling of \code{NA}s in sorting variables see the "Sort Order" section in \code{vignette("generic")}.}
+For handling of \code{NA}s in sorting variables see the "Sort Order" section in \code{vignette("generic")}.
+
+\describe{
+\item{Permitted values}{list of expressions created by \code{exprs()}, e.g.,
+\code{exprs(ADT, desc(AVAL))}}
+\item{Default value}{none}
+}}
 
 \item{condition}{Condition for Reference Observation
 
 The specified condition determines the reference observation. The output
 dataset contains all observations before or after (\code{selection} parameter)
-the reference observation.}
+the reference observation.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{mode}{Selection mode (first or last)
 
@@ -43,19 +61,44 @@ after (\code{selection} parameter) the observation where the condition
 output dataset. If \code{"last"} is specified, for each by group the
 observations before or after (\code{selection} parameter) the observation where
 the condition (\code{condition} parameter) is fulfilled the \emph{last} time is
-included in the output dataset.}
+included in the output dataset.
 
-\item{selection}{Select observations before or after the reference observation?}
+\describe{
+\item{Permitted values}{\code{"first"}, \code{"last"}}
+\item{Default value}{none}
+}}
 
-\item{inclusive}{Include the reference observation?}
+\item{selection}{Select observations before or after the reference observation?
 
-\item{keep_no_ref_groups}{Should by groups without reference observation be kept?}
+\describe{
+\item{Permitted values}{\code{"before"}, \code{"after"}}
+\item{Default value}{none}
+}}
+
+\item{inclusive}{Include the reference observation?
+
+\describe{
+\item{Permitted values}{\code{TRUE}, \code{FALSE}}
+\item{Default value}{none}
+}}
+
+\item{keep_no_ref_groups}{Should by groups without reference observation be kept?
+
+\describe{
+\item{Permitted values}{\code{TRUE}, \code{FALSE}}
+\item{Default value}{\code{TRUE}}
+}}
 
 \item{check_type}{Check uniqueness?
 
 If \code{"warning"} or \code{"error"} is specified, the specified message is issued
 if the observations of the input dataset are not unique with respect to the
-by variables and the order.}
+by variables and the order.
+
+\describe{
+\item{Permitted values}{\code{"none"}, \code{"warning"}, \code{"error"}}
+\item{Default value}{\code{"warning"}}
+}}
 }
 \value{
 A dataset containing for each by group the observations before or
@@ -139,13 +182,13 @@ response \%>\%
 }
 \seealso{
 Utilities for Filtering Observations:
-\code{\link{count_vals}()},
-\code{\link{filter_exist}()},
-\code{\link{filter_extreme}()},
-\code{\link{filter_joined}()},
-\code{\link{filter_not_exist}()},
-\code{\link{max_cond}()},
-\code{\link{min_cond}()}
+\code{\link[=count_vals]{count_vals()}},
+\code{\link[=filter_exist]{filter_exist()}},
+\code{\link[=filter_extreme]{filter_extreme()}},
+\code{\link[=filter_joined]{filter_joined()}},
+\code{\link[=filter_not_exist]{filter_not_exist()}},
+\code{\link[=max_cond]{max_cond()}},
+\code{\link[=min_cond]{min_cond()}}
 }
 \concept{utils_fil}
 \keyword{utils_fil}

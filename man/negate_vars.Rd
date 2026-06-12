@@ -7,7 +7,11 @@
 negate_vars(vars = NULL)
 }
 \arguments{
-\item{vars}{List of variables created by \code{exprs()}}
+\item{vars}{List of variables created by \code{exprs()}
+
+\describe{
+\item{Default value}{\code{NULL}}
+}}
 }
 \value{
 A list of expressions
@@ -24,7 +28,7 @@ negate_vars(exprs(USUBJID, STUDYID))
 }
 \seealso{
 Utilities for working with quosures/list of expressions:
-\code{\link{chr2vars}()}
+\code{\link[=chr2vars]{chr2vars()}}
 }
 \concept{utils_quo}
 \keyword{utils_quo}

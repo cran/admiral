@@ -9,39 +9,71 @@ compute_framingham(sysbp, chol, cholhdl, age, sex, smokefl, diabetfl, trthypfl)
 \arguments{
 \item{sysbp}{Systolic blood pressure
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{chol}{Total serum cholesterol (mg/dL)
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{cholhdl}{HDL serum cholesterol (mg/dL)
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{age}{Age (years)
 
-A numeric vector is expected.}
+A numeric vector is expected.
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{sex}{Gender
 
 A character vector is expected.
-Expected Values: 'M' 'F'}
+Expected Values: 'M' 'F'
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{smokefl}{Smoking Status
 
 A character vector  is expected.
-Expected Values: 'Y' 'N'}
+Expected Values: 'Y' 'N'
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{diabetfl}{Diabetic Status
 
 A character vector is expected.
-Expected Values: 'Y' 'N'}
+Expected Values: 'Y' 'N'
+
+\describe{
+\item{Default value}{none}
+}}
 
 \item{trthypfl}{Treated for hypertension status
 
 A character vector is expected.
-Expected Values: 'Y' 'N'}
+Expected Values: 'Y' 'N'
+
+\describe{
+\item{Default value}{none}
+}}
 }
 \value{
 A numeric vector of Framingham values
@@ -100,6 +132,9 @@ Risk Period \tab 0.88936 \cr
 + Diabetes Present - AvgRisk}
 
 \deqn{Risk = 100 * (1 - RiskPeriodFactor ^ exp(RiskFactors))}
+
+This is a vector-oriented helper and is not usually called directly on a data
+frame with \verb{\%>\%}.
 }
 \examples{
 compute_framingham(
@@ -116,16 +151,16 @@ compute_framingham(
 \code{\link[=derive_param_framingham]{derive_param_framingham()}}
 
 BDS-Findings Functions that returns a vector:
-\code{\link{compute_bmi}()},
-\code{\link{compute_bsa}()},
-\code{\link{compute_egfr}()},
-\code{\link{compute_map}()},
-\code{\link{compute_qtc}()},
-\code{\link{compute_qual_imputation}()},
-\code{\link{compute_qual_imputation_dec}()},
-\code{\link{compute_rr}()},
-\code{\link{compute_scale}()},
-\code{\link{transform_range}()}
+\code{\link[=compute_bmi]{compute_bmi()}},
+\code{\link[=compute_bsa]{compute_bsa()}},
+\code{\link[=compute_egfr]{compute_egfr()}},
+\code{\link[=compute_map]{compute_map()}},
+\code{\link[=compute_qtc]{compute_qtc()}},
+\code{\link[=compute_qual_imputation]{compute_qual_imputation()}},
+\code{\link[=compute_qual_imputation_dec]{compute_qual_imputation_dec()}},
+\code{\link[=compute_rr]{compute_rr()}},
+\code{\link[=compute_scale]{compute_scale()}},
+\code{\link[=transform_range]{transform_range()}}
 }
 \concept{com_bds_findings}
 \keyword{com_bds_findings}

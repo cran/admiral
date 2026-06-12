@@ -645,13 +645,13 @@ which are not present in NCI-CTCAEv5. <br></p>
 <td align="left">Blood bilirubin increased</td>
 </tr>
 <tr class="even">
-<td align="left">CD4 lymphocytes decreased</td>
+<td align="left">Blood lactate dehydrogenase increased</td>
 </tr>
 <tr class="odd">
-<td align="left">Cholesterol high</td>
+<td align="left">CD4 lymphocytes decreased</td>
 </tr>
 <tr class="even">
-<td align="left">CPK increased</td>
+<td align="left">Cholesterol high</td>
 </tr>
 </tbody>
 </table>
@@ -812,16 +812,15 @@ these would also need to be created before running
 <span id="cb2-64"><a href="#cb2-64" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb2-65"><a href="#cb2-65" tabindex="-1"></a>    <span class="at">PARCAT1 =</span> LBCAT,</span>
 <span id="cb2-66"><a href="#cb2-66" tabindex="-1"></a>    <span class="at">AVAL =</span> LBSTRESN,</span>
-<span id="cb2-67"><a href="#cb2-67" tabindex="-1"></a>    <span class="at">AVALC =</span> <span class="fu">ifelse</span>(</span>
-<span id="cb2-68"><a href="#cb2-68" tabindex="-1"></a>      <span class="fu">is.na</span>(LBSTRESN) <span class="sc">|</span> <span class="fu">as.character</span>(LBSTRESN) <span class="sc">!=</span> LBSTRESC,</span>
-<span id="cb2-69"><a href="#cb2-69" tabindex="-1"></a>      LBSTRESC,</span>
-<span id="cb2-70"><a href="#cb2-70" tabindex="-1"></a>      <span class="cn">NA</span></span>
-<span id="cb2-71"><a href="#cb2-71" tabindex="-1"></a>    ),</span>
-<span id="cb2-72"><a href="#cb2-72" tabindex="-1"></a>    <span class="at">ANRLO =</span> LBSTNRLO,</span>
-<span id="cb2-73"><a href="#cb2-73" tabindex="-1"></a>    <span class="at">ANRHI =</span> LBSTNRHI,</span>
-<span id="cb2-74"><a href="#cb2-74" tabindex="-1"></a>    <span class="at">BASE =</span> AVAL <span class="sc">-</span> <span class="dv">10</span></span>
-<span id="cb2-75"><a href="#cb2-75" tabindex="-1"></a>  )</span>
-<span id="cb2-76"><a href="#cb2-76" tabindex="-1"></a><span class="co">#&gt; All `LBTESTCD` are mapped.</span></span></code></pre></div>
+<span id="cb2-67"><a href="#cb2-67" tabindex="-1"></a>    <span class="at">ANRLO =</span> LBSTNRLO,</span>
+<span id="cb2-68"><a href="#cb2-68" tabindex="-1"></a>    <span class="at">ANRHI =</span> LBSTNRHI,</span>
+<span id="cb2-69"><a href="#cb2-69" tabindex="-1"></a>    <span class="at">BASE =</span> AVAL <span class="sc">-</span> <span class="dv">10</span>,</span>
+<span id="cb2-70"><a href="#cb2-70" tabindex="-1"></a>    <span class="at">ABLFL =</span> <span class="fu">case_when</span>(</span>
+<span id="cb2-71"><a href="#cb2-71" tabindex="-1"></a>      VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING 1&quot;</span> <span class="sc">~</span> <span class="st">&quot;Y&quot;</span>,</span>
+<span id="cb2-72"><a href="#cb2-72" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb2-73"><a href="#cb2-73" tabindex="-1"></a>    )</span>
+<span id="cb2-74"><a href="#cb2-74" tabindex="-1"></a>  )</span>
+<span id="cb2-75"><a href="#cb2-75" tabindex="-1"></a><span class="co">#&gt; All `LBTESTCD` are mapped.</span></span></code></pre></div>
 <p>Another look-up table is used to add on <code>ATOXDSCL</code> and
 <code>ATOXDSCH</code> using <code>PARAMCD</code>. <code>ATOXDSCL</code>
 holds the terms for grading low lab values, and <code>ATOXDSCH</code>
@@ -1025,6 +1024,178 @@ high values.</p>
 <tr class="even">
 <td align="left">Hypoalbuminemia</td>
 <td align="left">NA</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="deriving-baseline-toxicity-grades" class="section level2">
+<h2>Deriving Baseline Toxicity Grades</h2>
+<p>Per the ADaM Implementation Guide 1.2, baseline toxicity grades are
+required to evaluate shifts from baseline. For directional toxicity
+grading, split variables show grading direction: <code>BTOXGRL</code>
+(Baseline Toxicity Grade Low) and <code>BTOXGRH</code> (Baseline
+Toxicity Grade High).</p>
+<p>After the directional toxicity grades (<code>ATOXGRL</code>,
+<code>ATOXGRH</code>) are derived, the corresponding baseline variables
+can be added to all records by applying the
+<code>derive_var_base()</code> function.</p>
+<p>If a combined toxicity grade variable (<code>ATOXGR</code>) has also
+been derived, the corresponding baseline variable (<code>BTOXGR</code>)
+can be derived with the same approach.</p>
+<p>The following example demonstrates how to derive baseline toxicity
+grade variables (<code>BTOXGR</code>, <code>BTOXGRL</code>, and
+<code>BTOXGRH</code>) from the baseline records:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>adlb <span class="ot">&lt;-</span> adlb <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">derive_var_base</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>    <span class="at">source_var =</span> ATOXGRL,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="at">new_var =</span> BTOXGRL</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="fu">derive_var_base</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    <span class="at">source_var =</span> ATOXGRH,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    <span class="at">new_var =</span> BTOXGRH</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="fu">derive_var_base</span>(</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    <span class="at">source_var =</span> ATOXGR,</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>    <span class="at">new_var =</span> BTOXGR</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>  )</span></code></pre></div>
+<table style="width:100%;">
+<colgroup>
+<col width="16%" />
+<col width="11%" />
+<col width="8%" />
+<col width="11%" />
+<col width="11%" />
+<col width="9%" />
+<col width="11%" />
+<col width="11%" />
+<col width="9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">USUBJID</th>
+<th align="left">PARAMCD</th>
+<th align="left">ABLFL</th>
+<th align="left">ATOXGRL</th>
+<th align="left">ATOXGRH</th>
+<th align="left">ATOXGR</th>
+<th align="left">BTOXGRL</th>
+<th align="left">BTOXGRH</th>
+<th align="left">BTOXGR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">Y</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="odd">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">2</td>
+<td align="left">NA</td>
+<td align="left">-2</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="odd">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">2</td>
+<td align="left">NA</td>
+<td align="left">-2</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">2</td>
+<td align="left">NA</td>
+<td align="left">-2</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="odd">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">2</td>
+<td align="left">NA</td>
+<td align="left">-2</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="odd">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
+</tr>
+<tr class="even">
+<td align="left">01-705-1349</td>
+<td align="left">ALB</td>
+<td align="left">NA</td>
+<td align="left">1</td>
+<td align="left">NA</td>
+<td align="left">-1</td>
 <td align="left">1</td>
 <td align="left">NA</td>
 <td align="left">-1</td>
@@ -1350,13 +1521,14 @@ were identified for grading, these are “Investigations”, “Metabolism and
 nutrition disorders” and “Blood and lymphatic system disorders”.</p>
 <p>From these SOC values the following terms criteria is implemented in
 <code>{admiral}</code></p>
-<p>From SOC = “Investigations” there are 21 CTCAE v5.0 Terms:</p>
+<p>From SOC = “Investigations” there are 22 CTCAE v5.0 Terms:</p>
 <ul>
 <li>Activated partial thromboplastin time prolonged</li>
 <li>Alanine aminotransferase increased</li>
 <li>Alkaline phosphatase increased</li>
 <li>Aspartate aminotransferase increased</li>
 <li>Blood bilirubin increased</li>
+<li>Blood lactate dehydrogenase increased</li>
 <li>CD4 lymphocytes decreased</li>
 <li>Cholesterol high</li>
 <li>CPK increased</li>
