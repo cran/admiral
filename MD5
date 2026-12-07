@@ -1,6 +1,6 @@
-eebda8a970af39e053c567729422d4be *DESCRIPTION
+a81cfd751ffc72308ecfa1a980905534 *DESCRIPTION
 847cd6abc9f886ac11a9f03aaa8ab30b *NAMESPACE
-1eebff4599c029f9162ca2617c3ce30e *NEWS.md
+f30af60e47007d8d8bb6e3cc86897cb4 *NEWS.md
 f45015eff17f272defffd71058742fc0 *R/admiral-package.R
 d9bc49c30dc117920ba292a91645fafe *R/admiral_df.R
 4177f23fc8c589513bc0803fb0cf5c32 *R/admiral_environment.R
@@ -122,7 +122,7 @@ a67dc25f4bae83935f964125ca4dfd41 *inst/doc/bds_finding.R
 21b73c190f616426a54e7c63375dba7c *inst/doc/bds_finding.html
 bc07a84568e56092b8d1188aca03b4eb *inst/doc/bds_tte.R
 dd04d7d31a81ad38927c7e68cceab643 *inst/doc/bds_tte.Rmd
-244174f2da2e48863c44ddda55b98770 *inst/doc/bds_tte.html
+72bb5b3dd0a633d0e7ddab52931fb78a *inst/doc/bds_tte.html
 cd6627ba348ce98ffe42d84abca2fd21 *inst/doc/concepts_conventions.R
 6c8b58e119f106da2f7856c3ffd64161 *inst/doc/concepts_conventions.Rmd
 891cfcb6efd29c752802c1fd6301c93d *inst/doc/concepts_conventions.html
@@ -130,7 +130,7 @@ f8c84a58c953a3a07bcac171baed15cd *inst/doc/estimands.Rmd
 4816190bedd0b903c3563397fd3b6125 *inst/doc/estimands.html
 7e943c103e0868c0240d3a85deee91a1 *inst/doc/generic.R
 881b56e13df6d3683c06c889e3354796 *inst/doc/generic.Rmd
-7e2662b636069d4134ff5babfe5853e8 *inst/doc/generic.html
+a7ff4f50f521e8f1f8017a97ff7a880e *inst/doc/generic.html
 855b25d2135aa59448abb1971d49d1e4 *inst/doc/higher_order.R
 4c39f23ed0b93f0549b090632d4536bf *inst/doc/higher_order.Rmd
 4264f2b595220c8bdeeba635e01ffb15 *inst/doc/higher_order.html
