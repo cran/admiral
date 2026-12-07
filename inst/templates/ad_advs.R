@@ -83,7 +83,8 @@ advs <- advs %>%
   derive_vars_merged_lookup(
     dataset_add = param_lookup,
     new_vars = exprs(PARAMCD),
-    by_vars = exprs(VSTESTCD)
+    by_vars = exprs(VSTESTCD),
+    check_not_mapped_type = "warning"
   ) %>%
   ## Calculate AVAL and AVALC ----
   # AVALC should only be mapped if it contains non-redundant information.
@@ -292,6 +293,20 @@ advs <- advs %>%
 # Final Steps, Select final variables and Add labels
 # This process will be based on your metadata, no example given for this reason
 # ...
+
+# Check the dataset ----
+# Store the dataset name and key variables, then summarize the dataset. The
+# summary checks that there is one record per key and reports the content of
+# the dataset, comparing its subjects with ADSL
+advs <- admiral_df(
+  advs,
+  dataset_name = "ADVS",
+  dataset_keys = exprs(
+    STUDYID, USUBJID, PARAMCD, ADT, AVISITN, VISITNUM, ATPTN, DTYPE
+  )
+)
+
+summary(advs, adsl = adsl)
 
 # Save output ----
 

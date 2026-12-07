@@ -143,6 +143,8 @@ condition.
 The condition can include summary functions like \code{all()} or \code{any()}. The
 additional dataset is grouped by the by variables (\code{by_vars}).
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -161,6 +163,8 @@ functions which should not apply to all observations but only from a
 certain observation before the current observation up to the current
 observation. For an example see the last example below.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -177,6 +181,8 @@ This argument should be specified if \code{filter_join} contains summary
 functions which should not apply to all observations but only up to the
 confirmation assessment. For an example see the last example below.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -192,6 +198,8 @@ condition.
 
 The condition can include summary functions like \code{all()} or \code{any()}. The
 joined dataset is grouped by the original observations.
+
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
 
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
@@ -354,6 +362,7 @@ derive_vars_joined_summary(
   join_vars = exprs(ADY),
   new_vars = exprs(CUMDOSA = sum(AVAL, na.rm = TRUE))
 )
+#> # An admiral dataset
 #> # A tibble: 6 × 4
 #>   USUBJID   ADY AEDECOD    CUMDOSA
 #>   <chr>   <dbl> <chr>        <dbl>
@@ -379,6 +388,7 @@ by specifying the \code{missing_values} argument.
   new_vars = exprs(CUMDOSE = sum(AVAL, na.rm = TRUE)),
   missing_values = exprs(CUMDOSE = 0)
 )
+#> # An admiral dataset
 #> # A tibble: 6 × 4
 #>   USUBJID   ADY AEDECOD    CUMDOSE
 #>   <chr>   <dbl> <chr>        <dbl>
@@ -414,6 +424,7 @@ derive_vars_joined_summary(
   join_type = "before",
   new_vars = exprs(SELECTED_DAYS = paste(DAY, collapse = ", "))
 )
+#> # An admiral dataset
 #> # A tibble: 5 × 2
 #>     DAY SELECTED_DAYS
 #>   <dbl> <chr>        
@@ -430,6 +441,7 @@ derive_vars_joined_summary(
   join_type = "after",
   new_vars = exprs(SELECTED_DAYS = paste(DAY, collapse = ", "))
 )
+#> # An admiral dataset
 #> # A tibble: 5 × 2
 #>     DAY SELECTED_DAYS
 #>   <dbl> <chr>        
@@ -467,6 +479,7 @@ the selected days.
   first_cond_lower = DAY.join == 2,
   new_vars = exprs(SELECTED_DAYS = paste(sort(DAY), collapse = ", "))
 )
+#> # An admiral dataset
 #> # A tibble: 5 × 2
 #>     DAY SELECTED_DAYS
 #>   <dbl> <chr>        
@@ -484,6 +497,7 @@ derive_vars_joined_summary(
   first_cond_upper = DAY.join == 4,
   new_vars = exprs(SELECTED_DAYS = paste(DAY, collapse = ", "))
 )
+#> # An admiral dataset
 #> # A tibble: 5 × 2
 #>     DAY SELECTED_DAYS
 #>   <dbl> <chr>        
@@ -502,6 +516,7 @@ derive_vars_joined_summary(
   first_cond_upper = DAY.join == 4,
   new_vars = exprs(SELECTED_DAYS = paste(sort(DAY), collapse = ", "))
 )
+#> # An admiral dataset
 #> # A tibble: 5 × 2
 #>     DAY SELECTED_DAYS
 #>   <dbl> <chr>        
@@ -553,6 +568,7 @@ derive_vars_joined_summary(
   join_vars = exprs(ADY),
   new_vars = exprs(AVAL = if_else(n() >= 3, mean(AVAL, na.rm = TRUE), NA))
 )
+#> # An admiral dataset
 #> # A tibble: 3 × 4
 #>   USUBJID AVISIT   ADY  AVAL
 #>   <chr>   <chr>  <dbl> <dbl>

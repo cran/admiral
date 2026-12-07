@@ -177,6 +177,8 @@ condition.
 The condition can include summary functions like \code{all()} or \code{any()}. The
 additional dataset is grouped by the by variables (\code{by_vars}).
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -195,6 +197,8 @@ functions which should not apply to all observations but only from a
 certain observation before the current observation up to the current
 observation. For an example, see the "Examples" section below.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -211,6 +215,8 @@ This argument should be specified if \code{filter_join} contains summary
 functions which should not apply to all observations but only up to the
 confirmation assessment. For an example, see the "Examples" section below.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -226,6 +232,8 @@ condition.
 
 The condition can include summary functions like \code{all()} or \code{any()}. The
 joined dataset is grouped by the original observations.
+
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
 
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
@@ -443,18 +451,47 @@ derive_vars_joined(
   filter_join = AWLO <= ADY & ADY <= AWHI
 ) \%>\%
   select(USUBJID, ADY, AWLO, AWHI, AVISIT)
+#> # An admiral dataset
 #> # A tibble: 9 × 5
-#>   USUBJID   ADY  AWLO  AWHI AVISIT  
-#>   <chr>   <dbl> <dbl> <dbl> <chr>   
-#> 1 1         -33    NA    NA <NA>    
+#>   USUBJID   ADY  AWLO  AWHI AVISIT
+#>   <chr>   <dbl> <dbl> <dbl> <chr>
+#> 1 1         -33    NA    NA <NA>
 #> 2 1          -7   -30     1 BASELINE
 #> 3 1           1   -30     1 BASELINE
-#> 4 1           8     8    15 WEEK 2  
-#> 5 1          15     8    15 WEEK 2  
-#> 6 1          20    16    22 WEEK 3  
-#> 7 1          24    23    30 WEEK 4  
+#> 4 1           8     8    15 WEEK 2
+#> 5 1          15     8    15 WEEK 2
+#> 6 1          20    16    22 WEEK 3
+#> 7 1          24    23    30 WEEK 4
 #> 8 2          -1   -30     1 BASELINE
 #> 9 2          13     8    15 WEEK 2  }\if{html}{\out{</div>}}}
+\subsection{Checking the derived visits with \code{summary()}}{
+
+\code{{admiral}} functions return an \code{admiral_df} dataset, so calling
+\code{\link[=summary.admiral_df]{summary()}} on the result gives a quick check of
+the join.
+\itemize{
+\item Tagging the result with its class and keys means the summary lists the
+analysis visits and checks for one record per subject and visit.
+\item \code{"WEEK 1"} is missing, as no study day falls in its window.
+\item The structure check reports 2 extra records, as subject \code{"1"} has two
+study days in the \code{"BASELINE"} window (-7 and 1) and two in the
+\code{"WEEK 2"} window (8 and 15).
+}
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{derive_vars_joined(
+  adbds,
+  dataset_add = windows,
+  join_type = "all",
+  filter_join = AWLO <= ADY & ADY <= AWHI
+) \%>\%
+  admiral_df(dataset_class = "BDS", dataset_keys = exprs(USUBJID, AVISIT)) \%>\%
+  summary()
+#> -- BDS summary -----------------------------------------------------------------
+#> Subjects (USUBJID): 2
+#> Observations: 9 | Variables: 7
+#> x Structure: expected one record per USUBJID, AVISIT, found 2 extra records
+#> Analysis visits (AVISIT): BASELINE, WEEK 2, WEEK 3, WEEK 4
+#> }\if{html}{\out{</div>}}}
 \subsection{Join only the lowest/highest value occurring within a condition (\code{filter_join},
 \code{order} and \code{mode})}{
 
@@ -491,6 +528,7 @@ So, in this example, we silence the uniqueness check by using
   check_type = "none"
 ) \%>\%
   select(USUBJID, ADY, AVAL, NADIR)
+#> # An admiral dataset
 #> # A tibble: 9 × 4
 #>   USUBJID   ADY  AVAL NADIR
 #>   <chr>   <dbl> <dbl> <dbl>
@@ -526,6 +564,7 @@ source data from \code{dataset_add}.
   check_type = "none"
 ) \%>\%
   select(USUBJID, ADY, AVAL, NADIR)
+#> # An admiral dataset
 #> # A tibble: 9 × 4
 #>   USUBJID   ADY  AVAL NADIR
 #>   <chr>   <dbl> <dbl> <dbl>
@@ -582,6 +621,7 @@ derive_vars_joined(
   mode = "last"
 ) \%>\%
   select(USUBJID, ASTDY, HGB_MAX, HGB_DY)
+#> # An admiral dataset
 #> # A tibble: 3 × 4
 #>   USUBJID ASTDY HGB_MAX HGB_DY
 #>   <chr>   <dbl>   <dbl>  <dbl>
@@ -643,6 +683,7 @@ derive_vars_joined(
   mode = "last"
 ) \%>\%
   select(USUBJID, ASTDT, LDRELD)
+#> # An admiral dataset
 #> # A tibble: 3 × 3
 #>   USUBJID ASTDT      LDRELD
 #>   <chr>   <date>      <dbl>
@@ -695,6 +736,7 @@ derive_vars_joined(
   filter_join = AVAL == "0" & AVAL.join == "++"
 ) \%>\%
   select(USUBJID, ADY, AVAL, PREVPLDY)
+#> # An admiral dataset
 #> # A tibble: 13 × 4
 #>    USUBJID   ADY AVAL  PREVPLDY
 #>    <chr>   <dbl> <chr>    <dbl>
@@ -743,6 +785,7 @@ instead of day 3, by using \code{"first"}.
   filter_join = AVAL == "0" & all(AVAL.join \%in\% c("+", "++"))
 ) \%>\%
   select(USUBJID, ADY, AVAL, PREVPLDY)
+#> # An admiral dataset
 #> # A tibble: 13 × 4
 #>    USUBJID   ADY AVAL  PREVPLDY
 #>    <chr>   <dbl> <chr>    <dbl>
@@ -783,6 +826,7 @@ where all results in between are either \code{"+"} or \code{"++"}.
   filter_join = AVAL == "0" & all(AVAL.join \%in\% c("+", "++"))
 ) \%>\%
   select(USUBJID, ADY, AVAL, NEXTPLDY)
+#> # An admiral dataset
 #> # A tibble: 13 × 4
 #>    USUBJID   ADY AVAL  NEXTPLDY
 #>    <chr>   <dbl> <chr>    <dbl>
@@ -818,21 +862,22 @@ the next occurring record, and \code{mode = "first"} selects the first of these.
   join_type = "after"
 ) \%>\%
   select(USUBJID, ADY, AVAL, NEXTVAL)
+#> # An admiral dataset
 #> # A tibble: 13 × 4
 #>    USUBJID   ADY AVAL  NEXTVAL
-#>    <chr>   <dbl> <chr> <chr>  
-#>  1 1           1 ++    -      
-#>  2 1           2 -     0      
-#>  3 1           3 0     +      
-#>  4 1           4 +     ++     
-#>  5 1           5 ++    -      
-#>  6 1           6 -     <NA>   
-#>  7 2           1 -     ++     
-#>  8 2           2 ++    +      
-#>  9 2           3 +     0      
-#> 10 2           4 0     -      
-#> 11 2           5 -     ++     
-#> 12 2           6 ++    0      
+#>    <chr>   <dbl> <chr> <chr>
+#>  1 1           1 ++    -
+#>  2 1           2 -     0
+#>  3 1           3 0     +
+#>  4 1           4 +     ++
+#>  5 1           5 ++    -
+#>  6 1           6 -     <NA>
+#>  7 2           1 -     ++
+#>  8 2           2 ++    +
+#>  9 2           3 +     0
+#> 10 2           4 0     -
+#> 11 2           5 -     ++
+#> 12 2           6 ++    0
 #> 13 2           7 0     <NA>   }\if{html}{\out{</div>}}}
 \subsection{Join records after a condition occurring in consecutive visits
 (\code{tmp_obs_nr_var}, \code{join_type} and \code{filter_join})}{
@@ -857,21 +902,22 @@ in the \code{filter_join}.
   filter_join = tmp_obs_nr + 3 >= tmp_obs_nr.join
 ) \%>\%
   select(USUBJID, ADY, AVAL, NEXTVAL)
+#> # An admiral dataset
 #> # A tibble: 13 × 4
 #>    USUBJID   ADY AVAL  NEXTVAL
-#>    <chr>   <dbl> <chr> <chr>  
-#>  1 1           1 ++    +      
-#>  2 1           2 -     ++     
-#>  3 1           3 0     -      
-#>  4 1           4 +     -      
-#>  5 1           5 ++    -      
-#>  6 1           6 -     <NA>   
-#>  7 2           1 -     0      
-#>  8 2           2 ++    -      
-#>  9 2           3 +     ++     
-#> 10 2           4 0     0      
-#> 11 2           5 -     0      
-#> 12 2           6 ++    0      
+#>    <chr>   <dbl> <chr> <chr>
+#>  1 1           1 ++    +
+#>  2 1           2 -     ++
+#>  3 1           3 0     -
+#>  4 1           4 +     -
+#>  5 1           5 ++    -
+#>  6 1           6 -     <NA>
+#>  7 2           1 -     0
+#>  8 2           2 ++    -
+#>  9 2           3 +     ++
+#> 10 2           4 0     0
+#> 11 2           5 -     0
+#> 12 2           6 ++    0
 #> 13 2           7 0     <NA>   }\if{html}{\out{</div>}}}
 \subsection{Derive period variables (\code{APERIOD}, \code{APERSDT}, \code{APEREDT})}{
 
@@ -892,9 +938,10 @@ period_ref <- create_period_dataset(
 )
 
 period_ref
+#> # An admiral dataset
 #> # A tibble: 4 × 5
-#>   STUDYID USUBJID APERIOD APERSDT    APEREDT   
-#>   <chr>   <chr>     <int> <date>     <date>    
+#>   STUDYID USUBJID APERIOD APERSDT    APEREDT
+#>   <chr>   <chr>     <int> <date>     <date>
 #> 1 AB42    1             1 2021-01-04 2021-02-06
 #> 2 AB42    1             2 2021-02-07 2021-03-07
 #> 3 AB42    2             1 2021-02-02 2021-03-02
@@ -923,6 +970,7 @@ derive_vars_joined(
   filter_join = APERSDT <= ASTDT & ASTDT <= APEREDT
 ) \%>\%
   select(USUBJID, ASTDT, APERSDT, APEREDT, APERIOD)
+#> # An admiral dataset
 #> # A tibble: 6 × 5
 #>   USUBJID ASTDT      APERSDT    APEREDT    APERIOD
 #>   <chr>   <date>     <date>     <date>       <int>

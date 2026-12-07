@@ -41,7 +41,7 @@ param_lookup <- tibble::tribble(
   "BUN",        "BUN",                     "Blood Urea Nitrogen (mmol/L)",       9,
   "CA",          "CA",                                 "Calcium (mmol/L)",      10,
   "CHOL",    "CHOLES",                             "Cholesterol (mmol/L)",      11,
-  "CK",          "CK",                          "Creatinine Kinase (U/L)",      12,
+  "CK",          "CK",                            "Creatine Kinase (U/L)",      12,
   "CL",          "CL",                                "Chloride (mmol/L)",      13,
   "COLOR",    "COLOR",                                            "Color",      14,
   "CREAT",    "CREAT",                              "Creatinine (umol/L)",      15,
@@ -107,7 +107,7 @@ adlb <- adlb %>%
     new_vars = exprs(PARAMCD, PARAM, PARAMN),
     by_vars = exprs(LBTESTCD),
     check_type = "none",
-    print_not_mapped = FALSE
+    check_not_mapped_type = "warning"
   ) %>%
   ## Calculate PARCAT1 AVAL AVALC ANRLO ANRHI ----
   mutate(
@@ -165,9 +165,11 @@ adlb <- adlb %>%
       !is.na(VISIT) ~ str_to_title(VISIT),
       TRUE ~ NA_character_
     ),
-    AVISITN = case_when(
-      AVISIT == "Baseline" ~ 0,
-      !is.na(VISITNUM) ~ VISITNUM
+    AVISITN = if_else(
+      AVISIT == "Baseline",
+      0,
+      VISITNUM,
+      missing = VISITNUM
     )
   )
 
@@ -449,6 +451,18 @@ adlb <- adlb %>%
 # Final Steps, Select final variables and Add labels
 # This process will be based on your metadata, no example given for this reason
 # ...
+
+# Check the dataset ----
+# Store the dataset name and key variables, then summarize the dataset. The
+# summary checks that there is one record per key and reports the content of
+# the dataset, comparing its subjects with ADSL
+adlb <- admiral_df(
+  adlb,
+  dataset_name = "ADLB",
+  dataset_keys = exprs(STUDYID, USUBJID, PARAMCD, ADT, AVISITN, VISITNUM)
+)
+
+summary(adlb, adsl = adsl)
 
 # Save output ----
 

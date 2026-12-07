@@ -30,6 +30,8 @@
 #'   See description of the `values_yn` argument for details on how the
 #'   `CRITyFL` variable is populated.
 #'
+#'   `r roxygen_float_comparison()`
+#'
 #' @permitted [condition]
 #'
 #' @param description The description of the criterion
@@ -186,6 +188,8 @@ derive_vars_crit_flag <- function(dataset,
                                   description,
                                   values_yn = FALSE,
                                   create_numeric_flag = FALSE) {
+  # keep the input to restore its metadata at the end
+  dataset_orig <- dataset
   assert_data_frame(dataset)
   assert_integer_scalar(crit_nr, subset = "positive")
   condition <- assert_filter_cond(enexpr(condition))
@@ -248,5 +252,5 @@ derive_vars_crit_flag <- function(dataset,
       !!new_critfnvar := as.integer(yn_to_numeric(!!sym(new_critflvar)))
     )
   }
-  dataset
+  new_admiral_df(dataset, metadata_from = dataset_orig)
 }

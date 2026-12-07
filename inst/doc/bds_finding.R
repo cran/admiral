@@ -120,7 +120,8 @@ advs <- derive_vars_merged_lookup(
   advs,
   dataset_add = param_lookup,
   new_vars = exprs(PARAMCD),
-  by_vars = exprs(VSTESTCD)
+  by_vars = exprs(VSTESTCD),
+  check_not_mapped_type = "warning"
 )
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
@@ -384,6 +385,9 @@ dataset_vignette(
   display_vars = exprs(USUBJID, BASETYPE, PARAMCD, ADT, TRTSDT, ATPTN, TRTSDT, ABLFL),
   filter = PARAMCD == "DIABP" & VISIT %in% c("WEEK 2", "BASELINE")
 )
+
+## ----eval=TRUE----------------------------------------------------------------
+summary(advs)
 
 ## ----eval=TRUE----------------------------------------------------------------
 advs <- derive_var_base(

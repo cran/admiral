@@ -208,7 +208,7 @@ adex <- bind_rows(
 ) %>%
   mutate(PARCAT1 = "INDIVIDUAL")
 
-count(adex, PARAMCD)
+summary(adex)
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
 adex %>%

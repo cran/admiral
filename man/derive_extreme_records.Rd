@@ -94,6 +94,8 @@ each by group is added to the input dataset.
 Only observations in \code{dataset_add} fulfilling the specified condition are
 considered.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -295,6 +297,7 @@ derive_extreme_records(
     AVISITN = 99
   )
 )
+#> # An admiral dataset
 #> # A tibble: 8 × 3
 #>   USUBJID AVISITN  AVAL
 #>   <chr>     <dbl> <dbl>
@@ -323,6 +326,7 @@ last visit record:
     AVISITN = 99
   )
 )
+#> # An admiral dataset
 #> # A tibble: 7 × 3
 #>   USUBJID AVISITN  AVAL
 #>   <chr>     <dbl> <dbl>
@@ -356,6 +360,7 @@ that new records are added also for subject without a valid analysis value:
     AVISITN = 99
   )
 )
+#> # An admiral dataset
 #> # A tibble: 8 × 3
 #>   USUBJID AVISITN  AVAL
 #>   <chr>     <dbl> <dbl>
@@ -394,6 +399,7 @@ derive_extreme_records(
     DTYPE = "MOV"
   )
 )
+#> # An admiral dataset
 #> # A tibble: 8 × 4
 #>   USUBJID AVISITN  AVAL DTYPE
 #>   <chr>     <dbl> <dbl> <chr>
@@ -432,6 +438,7 @@ derive_extreme_records(
     AVISIT = "MINIMUM"
   )
 )
+#> # An admiral dataset
 #> # A tibble: 2 × 3
 #>   USUBJID AVISIT   AVAL
 #>   <chr>   <chr>   <dbl>
@@ -462,6 +469,7 @@ derive_extreme_records(
     AVISIT = "MINIMUM"
   )
 )
+#> # An admiral dataset
 #> # A tibble: 2 × 3
 #>   USUBJID AVISIT   AVAL
 #>   <chr>   <chr>   <dbl>
@@ -475,6 +483,7 @@ can be obtained by calling \code{get_duplicates_dataset()}:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{get_duplicates_dataset()
 #> Duplicate records with respect to `USUBJID` and `AVAL`.
+#> # An admiral dataset
 #> # A tibble: 2 × 3
 #>   USUBJID  AVAL AVISIT
 #> * <chr>   <dbl> <chr> 
@@ -503,6 +512,7 @@ is used:
     AVISIT = "MINIMUM"
   )
 )
+#> # An admiral dataset
 #> # A tibble: 2 × 3
 #>   USUBJID AVISIT   AVAL
 #>   <chr>   <chr>   <dbl>
@@ -539,6 +549,7 @@ derive_extreme_records(
     ADT = DTHDT
   )
 )
+#> # An admiral dataset
 #> # A tibble: 3 × 5
 #>   USUBJID PARAMCD ADT        DTHDT      AVALC
 #>   <chr>   <chr>   <date>     <date>     <chr>
@@ -581,6 +592,7 @@ derive_extreme_records(
     DTYPE = "LOV"
   )
 )
+#> # An admiral dataset (class: BDS (inferred))
 #> # A tibble: 16 × 8
 #>    STUDYID USUBJID AVISIT   AVISITN PARAMCD  AVAL LBSEQ DTYPE
 #>    <chr>   <chr>   <chr>      <dbl> <chr>   <dbl> <dbl> <chr>
@@ -621,6 +633,7 @@ respect to \code{AVISIT} and \code{LBSEQ} should be selected. For the new record
     DTYPE = "MINIMUM"
   )
 )
+#> # An admiral dataset (class: BDS (inferred))
 #> # A tibble: 16 × 8
 #>    STUDYID USUBJID AVISIT   AVISITN PARAMCD  AVAL LBSEQ DTYPE  
 #>    <chr>   <chr>   <chr>      <dbl> <chr>   <dbl> <dbl> <chr>  
@@ -661,6 +674,7 @@ respect to \code{AVISIT} and \code{LBSEQ} should be selected. For the new record
     DTYPE = "MAXIMUM"
   )
 )
+#> # An admiral dataset (class: BDS (inferred))
 #> # A tibble: 16 × 8
 #>    STUDYID USUBJID AVISIT   AVISITN PARAMCD  AVAL LBSEQ DTYPE  
 #>    <chr>   <chr>   <chr>      <dbl> <chr>   <dbl> <dbl> <chr>  
@@ -708,6 +722,7 @@ for \code{PARAMCD = "DEF"}.
     DTYPE = "WOC"
   )
 )
+#> # An admiral dataset (class: BDS (inferred))
 #> # A tibble: 16 × 8
 #>    STUDYID USUBJID AVISIT    AVISITN PARAMCD  AVAL LBSEQ DTYPE
 #>    <chr>   <chr>   <chr>       <dbl> <chr>   <dbl> <dbl> <chr>
@@ -777,6 +792,7 @@ derive_extreme_records(
     AVAL = yn_to_numeric(AVALC),
   )
 )
+#> # An admiral dataset (class: BDS (inferred))
 #> # A tibble: 9 × 8
 #>   STUDYID USUBJID RSDTC      ADT        PARAMCD PARAM               AVALC  AVAL
 #>   <chr>   <chr>   <chr>      <date>     <chr>   <chr>               <chr> <dbl>
@@ -812,6 +828,7 @@ created which indicates whether the subject died (set \code{AVALC = "Y"}, \code{
     ADT = DTHDT
   )
 )
+#> # An admiral dataset (class: BDS (inferred))
 #> # A tibble: 3 × 6
 #>   STUDYID USUBJID PARAMCD PARAM ADT        AVALC
 #>   <chr>   <chr>   <chr>   <chr> <date>     <chr>

@@ -918,9 +918,10 @@ derived.</p>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  advs,</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> param_lookup,</span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">new_vars =</span> <span class="fu">exprs</span>(PARAMCD),</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(VSTESTCD)</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>)</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; All `VSTESTCD` are mapped.</span></span></code></pre></div>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(VSTESTCD),</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">check_not_mapped_type =</span> <span class="st">&quot;warning&quot;</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; All `VSTESTCD` are mapped.</span></span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -991,6 +992,12 @@ expand this lookup or create a separate look up for
 project parameter mappings, are available,
 <code>consolidate_metadata()</code> can be used to consolidate these
 into a single lookup table.</p>
+<p>The <code>check_not_mapped_type</code> argument is used to control
+whether a message, warning, error, or no message at all is issued when
+some records are not mapped. This can be useful as a failsafe to flag
+that some records are not being mapped using the lookup table, which can
+often occur in cases where new data comes through and the lookup table
+has not been updated.</p>
 <p>Additionally note that each parameter is mapped to only one
 <code>PARCAT1</code> variable. This is described in section 3.3.4.1 of
 the ADaM Implementation Guide, version 1.3: “Any given
@@ -1500,33 +1507,35 @@ Below is a simple example.</p>
 <span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>  )</span>
 <span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a></span>
 <span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="fu">count</span>(advs, VISITNUM, VISIT, AVISITN, AVISIT)</span>
-<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt; # A tibble: 15 × 5</span></span>
-<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt;    VISITNUM VISIT               AVISITN AVISIT       n</span></span>
-<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt;       &lt;dbl&gt; &lt;chr&gt;                 &lt;dbl&gt; &lt;chr&gt;    &lt;int&gt;</span></span>
-<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="co">#&gt;  1      1   SCREENING 1              NA &lt;NA&gt;       102</span></span>
-<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="co">#&gt;  2      2   SCREENING 2              NA &lt;NA&gt;        78</span></span>
-<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a><span class="co">#&gt;  3      3   BASELINE                  0 Baseline    96</span></span>
-<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a><span class="co">#&gt;  4      3.5 AMBUL ECG PLACEMENT      NA &lt;NA&gt;        65</span></span>
-<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a><span class="co">#&gt;  5      4   WEEK 2                    2 Week 2      96</span></span>
-<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a><span class="co">#&gt;  6      5   WEEK 4                    4 Week 4      80</span></span>
-<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co">#&gt;  7      6   AMBUL ECG REMOVAL        NA &lt;NA&gt;        52</span></span>
-<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="co">#&gt;  8      7   WEEK 6                    6 Week 6      48</span></span>
-<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a><span class="co">#&gt;  9      8   WEEK 8                    8 Week 8      48</span></span>
-<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="co">#&gt; 10      9   WEEK 12                  12 Week 12     48</span></span>
-<span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a><span class="co">#&gt; 11     10   WEEK 16                  16 Week 16     48</span></span>
-<span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a><span class="co">#&gt; 12     11   WEEK 20                  20 Week 20     32</span></span>
-<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="co">#&gt; 13     12   WEEK 24                  24 Week 24     32</span></span>
-<span id="cb14-35"><a href="#cb14-35" tabindex="-1"></a><span class="co">#&gt; 14     13   WEEK 26                  26 Week 26     32</span></span>
-<span id="cb14-36"><a href="#cb14-36" tabindex="-1"></a><span class="co">#&gt; 15    201   RETRIEVAL                NA &lt;NA&gt;        26</span></span>
-<span id="cb14-37"><a href="#cb14-37" tabindex="-1"></a></span>
-<span id="cb14-38"><a href="#cb14-38" tabindex="-1"></a><span class="fu">count</span>(advs, VSTPTNUM, VSTPT, ATPTN, ATPT)</span>
-<span id="cb14-39"><a href="#cb14-39" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 5</span></span>
-<span id="cb14-40"><a href="#cb14-40" tabindex="-1"></a><span class="co">#&gt;   VSTPTNUM VSTPT                          ATPTN ATPT                           n</span></span>
-<span id="cb14-41"><a href="#cb14-41" tabindex="-1"></a><span class="co">#&gt;      &lt;dbl&gt; &lt;chr&gt;                          &lt;dbl&gt; &lt;chr&gt;                      &lt;int&gt;</span></span>
-<span id="cb14-42"><a href="#cb14-42" tabindex="-1"></a><span class="co">#&gt; 1      815 AFTER LYING DOWN FOR 5 MINUTES   815 AFTER LYING DOWN FOR 5 MI…   232</span></span>
-<span id="cb14-43"><a href="#cb14-43" tabindex="-1"></a><span class="co">#&gt; 2      816 AFTER STANDING FOR 1 MINUTE      816 AFTER STANDING FOR 1 MINU…   232</span></span>
-<span id="cb14-44"><a href="#cb14-44" tabindex="-1"></a><span class="co">#&gt; 3      817 AFTER STANDING FOR 3 MINUTES     817 AFTER STANDING FOR 3 MINU…   232</span></span>
-<span id="cb14-45"><a href="#cb14-45" tabindex="-1"></a><span class="co">#&gt; 4       NA &lt;NA&gt;                              NA &lt;NA&gt;                         187</span></span></code></pre></div>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt; # A tibble: 15 × 5</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt;    VISITNUM VISIT               AVISITN AVISIT       n</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="co">#&gt;       &lt;dbl&gt; &lt;chr&gt;                 &lt;dbl&gt; &lt;chr&gt;    &lt;int&gt;</span></span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="co">#&gt;  1      1   SCREENING 1              NA &lt;NA&gt;       102</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a><span class="co">#&gt;  2      2   SCREENING 2              NA &lt;NA&gt;        78</span></span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a><span class="co">#&gt;  3      3   BASELINE                  0 Baseline    96</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a><span class="co">#&gt;  4      3.5 AMBUL ECG PLACEMENT      NA &lt;NA&gt;        65</span></span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a><span class="co">#&gt;  5      4   WEEK 2                    2 Week 2      96</span></span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co">#&gt;  6      5   WEEK 4                    4 Week 4      80</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="co">#&gt;  7      6   AMBUL ECG REMOVAL        NA &lt;NA&gt;        52</span></span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a><span class="co">#&gt;  8      7   WEEK 6                    6 Week 6      48</span></span>
+<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="co">#&gt;  9      8   WEEK 8                    8 Week 8      48</span></span>
+<span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a><span class="co">#&gt; 10      9   WEEK 12                  12 Week 12     48</span></span>
+<span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a><span class="co">#&gt; 11     10   WEEK 16                  16 Week 16     48</span></span>
+<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="co">#&gt; 12     11   WEEK 20                  20 Week 20     32</span></span>
+<span id="cb14-35"><a href="#cb14-35" tabindex="-1"></a><span class="co">#&gt; 13     12   WEEK 24                  24 Week 24     32</span></span>
+<span id="cb14-36"><a href="#cb14-36" tabindex="-1"></a><span class="co">#&gt; 14     13   WEEK 26                  26 Week 26     32</span></span>
+<span id="cb14-37"><a href="#cb14-37" tabindex="-1"></a><span class="co">#&gt; 15    201   RETRIEVAL                NA &lt;NA&gt;        26</span></span>
+<span id="cb14-38"><a href="#cb14-38" tabindex="-1"></a></span>
+<span id="cb14-39"><a href="#cb14-39" tabindex="-1"></a><span class="fu">count</span>(advs, VSTPTNUM, VSTPT, ATPTN, ATPT)</span>
+<span id="cb14-40"><a href="#cb14-40" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb14-41"><a href="#cb14-41" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 5</span></span>
+<span id="cb14-42"><a href="#cb14-42" tabindex="-1"></a><span class="co">#&gt;   VSTPTNUM VSTPT                          ATPTN ATPT                           n</span></span>
+<span id="cb14-43"><a href="#cb14-43" tabindex="-1"></a><span class="co">#&gt;      &lt;dbl&gt; &lt;chr&gt;                          &lt;dbl&gt; &lt;chr&gt;                      &lt;int&gt;</span></span>
+<span id="cb14-44"><a href="#cb14-44" tabindex="-1"></a><span class="co">#&gt; 1      815 AFTER LYING DOWN FOR 5 MINUTES   815 AFTER LYING DOWN FOR 5 MI…   232</span></span>
+<span id="cb14-45"><a href="#cb14-45" tabindex="-1"></a><span class="co">#&gt; 2      816 AFTER STANDING FOR 1 MINUTE      816 AFTER STANDING FOR 1 MINU…   232</span></span>
+<span id="cb14-46"><a href="#cb14-46" tabindex="-1"></a><span class="co">#&gt; 3      817 AFTER STANDING FOR 3 MINUTES     817 AFTER STANDING FOR 3 MINU…   232</span></span>
+<span id="cb14-47"><a href="#cb14-47" tabindex="-1"></a><span class="co">#&gt; 4       NA &lt;NA&gt;                              NA &lt;NA&gt;                         187</span></span></code></pre></div>
 <p>For assigning visits based on time windows and deriving periods,
 subperiods, and phase variables see the <a href="visits_periods.html">“Visit and Period Variables”
 vignette</a>.</p>
@@ -1865,13 +1874,14 @@ expression, a row will be produced for each <code>BASETYPE</code>.</p>
 <span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>)</span>
 <span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a></span>
 <span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="fu">count</span>(advs, ATPT, ATPTN, BASETYPE)</span>
-<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 4</span></span>
-<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co">#&gt;   ATPT                           ATPTN BASETYPE                                n</span></span>
-<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                          &lt;dbl&gt; &lt;chr&gt;                               &lt;int&gt;</span></span>
-<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt; 1 AFTER LYING DOWN FOR 5 MINUTES   815 LAST: AFTER LYING DOWN FOR 5 MINUT…   232</span></span>
-<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a><span class="co">#&gt; 2 AFTER STANDING FOR 1 MINUTE      816 LAST: AFTER STANDING FOR 1 MINUTE     232</span></span>
-<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a><span class="co">#&gt; 3 AFTER STANDING FOR 3 MINUTES     817 LAST: AFTER STANDING FOR 3 MINUTES    232</span></span>
-<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a><span class="co">#&gt; 4 &lt;NA&gt;                              NA LAST                                  187</span></span></code></pre></div>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 4</span></span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="co">#&gt;   ATPT                           ATPTN BASETYPE                                n</span></span>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                          &lt;dbl&gt; &lt;chr&gt;                               &lt;int&gt;</span></span>
+<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a><span class="co">#&gt; 1 AFTER LYING DOWN FOR 5 MINUTES   815 LAST: AFTER LYING DOWN FOR 5 MINUT…   232</span></span>
+<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a><span class="co">#&gt; 2 AFTER STANDING FOR 1 MINUTE      816 LAST: AFTER STANDING FOR 1 MINUTE     232</span></span>
+<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a><span class="co">#&gt; 3 AFTER STANDING FOR 3 MINUTES     817 LAST: AFTER STANDING FOR 3 MINUTES    232</span></span>
+<span id="cb20-19"><a href="#cb20-19" tabindex="-1"></a><span class="co">#&gt; 4 &lt;NA&gt;                              NA LAST                                  187</span></span></code></pre></div>
 <p>It is important to derive <code>BASETYPE</code> first so that it can
 be utilized in subsequent derivations. This will be important if the
 data frame contains multiple values for <code>BASETYPE</code>.</p>
@@ -2008,22 +2018,50 @@ be:</p>
 </table>
 <p>Note: Additional examples of the
 <code>derive_var_extreme_flag()</code> function can be found <a href="#analysisrec">above.</a></p>
+<p>More than one baseline record per subject, parameter, and
+<code>BASETYPE</code> would silently corrupt <code>BASE</code>,
+<code>CHG</code>, and <code>PCHG</code>, so it is worth checking before
+going further. Calling <a href="../reference/summary.admiral_df.html"><code>summary()</code></a>
+on the dataset does this for you, alongside an overview of the
+parameters and visits:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">summary</span>(advs)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="co">#&gt; ── advs: BDS summary ───────────────────────────────────────────────────────────</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co">#&gt; Subjects (USUBJID): 6</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt; Observations: 883 | Variables: 47</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; ℹ Structure: not checked, no keys set (see `admiral_df()`)</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt; 9 numeric parameters (AVAL):</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt;   PARAMCD  records  subjects  visits  missing    min  median    max</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt;   BMI           41         6      10        0  22.67   24.45  32.77</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt;   BSA           41         6      10        0  1.474   1.537  2.318</span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a><span class="co">#&gt;   DIABP        174         6      10        0     50      78     98</span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt;   HEIGHT         6         6       0        0  147.3   157.5  195.6</span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co">#&gt;   MAP          174         6      10        0  73.67   94.67    118</span></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="co">#&gt;   PULSE        174         6      10        0     52      72    108</span></span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="co">#&gt;   SYSBP        174         6      10        0    106     136    174</span></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a><span class="co">#&gt;   TEMP          58         6      10        0  35.89   36.56  37.56</span></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt;   WEIGHT        41         6      10        0  53.07   55.34  98.88</span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt; Analysis visits (AVISIT): Baseline, Week 2, Week 4, Week 6, Week 8, Week 12,</span></span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a><span class="co">#&gt; Week 16, Week 20, Week 24, Week 26</span></span>
+<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a><span class="co">#&gt; ✔ Checks passed: every parameter has AVAL or AVALC populated; at most one</span></span>
+<span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a><span class="co">#&gt;   baseline record per USUBJID, PARAMCD, BASETYPE</span></span></code></pre></div>
+<p>See the “Summarizing ADaM Datasets” User Guide for more on what the
+summary reports.</p>
 <p>Lastly, the <code>BASE</code>, and <code>BNRIND</code> columns can be
 derived using the <code>{admiral}</code> function
 <code>derive_var_base()</code>. Example calls are:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_base</span>(</span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  advs,</span>
-<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD, BASETYPE),</span>
-<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>  <span class="at">source_var =</span> AVAL,</span>
-<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="at">new_var =</span> BASE</span>
-<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>)</span>
-<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a></span>
-<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_base</span>(</span>
-<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  advs,</span>
-<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD, BASETYPE),</span>
-<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>  <span class="at">source_var =</span> ANRIND,</span>
-<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a>  <span class="at">new_var =</span> BNRIND</span>
-<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_base</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  advs,</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD, BASETYPE),</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="at">source_var =</span> AVAL,</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  <span class="at">new_var =</span> BASE</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>)</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_base</span>(</span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>  advs,</span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD, BASETYPE),</span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a>  <span class="at">source_var =</span> ANRIND,</span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a>  <span class="at">new_var =</span> BNRIND</span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a>)</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="14%" />
@@ -2149,9 +2187,9 @@ and <code>BASE</code> to exist in the data frame. The <code>CHG</code>
 is simply <code>AVAL - BASE</code> and the <code>PCHG</code> is
 <code>(AVAL - BASE) / absolute value (BASE) * 100</code>. Examples calls
 are:</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_chg</span>(advs)</span>
-<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a></span>
-<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_pchg</span>(advs)</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_chg</span>(advs)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_pchg</span>(advs)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2258,11 +2296,11 @@ character shift variable concatenating shift in values based on a
 user-defined pairing, e.g., shift from baseline reference range
 <code>BNRIND</code> to analysis reference range <code>ANRIND</code>.
 Examples calls are:</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_shift</span>(advs,</span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="at">new_var =</span> SHIFT1,</span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">from_var =</span> BNRIND,</span>
-<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="at">to_var =</span> ANRIND</span>
-<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_shift</span>(advs,</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="at">new_var =</span> SHIFT1,</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">from_var =</span> BNRIND,</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  <span class="at">to_var =</span> ANRIND</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2360,16 +2398,16 @@ calculated by <code>AVAL / BASE</code> and the function appends a new
 variable <code>R2BASE</code> to the dataset. This function can also
 derive <code>R2AyHI</code> and <code>R2AyLO</code> values. Examples
 calls are:</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_analysis_ratio</span>(advs,</span>
-<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="at">numer_var =</span> AVAL,</span>
-<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">denom_var =</span> BASE</span>
-<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>)</span>
-<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a></span>
-<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_analysis_ratio</span>(advs,</span>
-<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>  <span class="at">numer_var =</span> AVAL,</span>
-<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a>  <span class="at">denom_var =</span> ANRLO,</span>
-<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a>  <span class="at">new_var =</span> R01ANRLO</span>
-<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_analysis_ratio</span>(advs,</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="at">numer_var =</span> AVAL,</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="at">denom_var =</span> BASE</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>)</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_analysis_ratio</span>(advs,</span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>  <span class="at">numer_var =</span> AVAL,</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>  <span class="at">denom_var =</span> ANRLO,</span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a>  <span class="at">new_var =</span> R01ANRLO</span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2491,17 +2529,17 @@ be used to choose the appropriate record for analysis.</p>
 we would like to choose the latest and highest value by
 <code>USUBJID</code>, <code>PARAMCD</code>, <code>AVISIT</code>, and
 <code>ATPT</code>.</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">restrict_derivation</span>(</span>
-<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  advs,</span>
-<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="at">derivation =</span> derive_var_extreme_flag,</span>
-<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, BASETYPE, PARAMCD, AVISIT),</span>
-<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(ADT, ATPTN, AVAL),</span>
-<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>    <span class="at">new_var =</span> ANL01FL,</span>
-<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;last&quot;</span></span>
-<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a>  ),</span>
-<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a>  <span class="at">filter =</span> <span class="sc">!</span><span class="fu">is.na</span>(AVISITN)</span>
-<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">restrict_derivation</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  advs,</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">derivation =</span> derive_var_extreme_flag,</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, BASETYPE, PARAMCD, AVISIT),</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(ADT, ATPTN, AVAL),</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>    <span class="at">new_var =</span> ANL01FL,</span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a>  ),</span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a>  <span class="at">filter =</span> <span class="sc">!</span><span class="fu">is.na</span>(AVISITN)</span>
+<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2613,24 +2651,24 @@ subject, parameter, and visit. For this example, we will assume we have
 and <code>RESP</code>). We will also assume high is worst for
 <code>SYSBP</code> and <code>DIABP</code> and low is worst for
 <code>RESP</code>.</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">slice_derivation</span>(</span>
-<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  advs,</span>
-<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">derivation =</span> derive_var_extreme_flag,</span>
-<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, BASETYPE, PARAMCD, AVISIT),</span>
-<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(ADT, ATPTN),</span>
-<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>    <span class="at">new_var =</span> WORSTFL,</span>
-<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;first&quot;</span></span>
-<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a>  ),</span>
-<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a>  <span class="fu">derivation_slice</span>(</span>
-<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a>    <span class="at">filter =</span> PARAMCD <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;SYSBP&quot;</span>, <span class="st">&quot;DIABP&quot;</span>) <span class="sc">&amp;</span> (<span class="sc">!</span><span class="fu">is.na</span>(AVISIT) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(AVAL))</span>
-<span id="cb27-12"><a href="#cb27-12" tabindex="-1"></a>  ),</span>
-<span id="cb27-13"><a href="#cb27-13" tabindex="-1"></a>  <span class="fu">derivation_slice</span>(</span>
-<span id="cb27-14"><a href="#cb27-14" tabindex="-1"></a>    <span class="at">filter =</span> PARAMCD <span class="sc">%in%</span> <span class="st">&quot;PULSE&quot;</span> <span class="sc">&amp;</span> (<span class="sc">!</span><span class="fu">is.na</span>(AVISIT) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(AVAL)),</span>
-<span id="cb27-15"><a href="#cb27-15" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(<span class="at">mode =</span> <span class="st">&quot;last&quot;</span>)</span>
-<span id="cb27-16"><a href="#cb27-16" tabindex="-1"></a>  )</span>
-<span id="cb27-17"><a href="#cb27-17" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb27-18"><a href="#cb27-18" tabindex="-1"></a>  <span class="fu">arrange</span>(STUDYID, USUBJID, BASETYPE, PARAMCD, AVISIT)</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">slice_derivation</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>  advs,</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>  <span class="at">derivation =</span> derive_var_extreme_flag,</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, BASETYPE, PARAMCD, AVISIT),</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(ADT, ATPTN),</span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a>    <span class="at">new_var =</span> WORSTFL,</span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;first&quot;</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a>  ),</span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a>  <span class="fu">derivation_slice</span>(</span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a>    <span class="at">filter =</span> PARAMCD <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;SYSBP&quot;</span>, <span class="st">&quot;DIABP&quot;</span>) <span class="sc">&amp;</span> (<span class="sc">!</span><span class="fu">is.na</span>(AVISIT) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(AVAL))</span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a>  ),</span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a>  <span class="fu">derivation_slice</span>(</span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a>    <span class="at">filter =</span> PARAMCD <span class="sc">%in%</span> <span class="st">&quot;PULSE&quot;</span> <span class="sc">&amp;</span> (<span class="sc">!</span><span class="fu">is.na</span>(AVISIT) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(AVAL)),</span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(<span class="at">mode =</span> <span class="st">&quot;last&quot;</span>)</span>
+<span id="cb28-16"><a href="#cb28-16" tabindex="-1"></a>  )</span>
+<span id="cb28-17"><a href="#cb28-17" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb28-18"><a href="#cb28-18" tabindex="-1"></a>  <span class="fu">arrange</span>(STUDYID, USUBJID, BASETYPE, PARAMCD, AVISIT)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2746,14 +2784,15 @@ of the character treatment variables in ADSL (e.g.,
 <code>TRxxAGy</code>/<code>TRxxPGy</code>).</p>
 <p>An example of a simple implementation for a study without periods
 could be:</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">mutate</span>(advs, <span class="at">TRTP =</span> TRT01P, <span class="at">TRTA =</span> TRT01A)</span>
-<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a></span>
-<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="fu">count</span>(advs, TRTP, TRTA, TRT01P, TRT01A)</span>
-<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
-<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a><span class="co">#&gt;   TRTP                TRTA                TRT01P              TRT01A           n</span></span>
-<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;        &lt;int&gt;</span></span>
-<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt; 1 Placebo             Placebo             Placebo             Placebo        640</span></span>
-<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt; 2 Xanomeline Low Dose Xanomeline Low Dose Xanomeline Low Dose Xanomeline …   243</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">mutate</span>(advs, <span class="at">TRTP =</span> TRT01P, <span class="at">TRTA =</span> TRT01A)</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="fu">count</span>(advs, TRTP, TRTA, TRT01P, TRT01A)</span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">#&gt;   TRTP                TRTA                TRT01P              TRT01A           n</span></span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;        &lt;int&gt;</span></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">#&gt; 1 Placebo             Placebo             Placebo             Placebo        640</span></span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">#&gt; 2 Xanomeline Low Dose Xanomeline Low Dose Xanomeline Low Dose Xanomeline …   243</span></span></code></pre></div>
 <p>For studies with periods see the <a href="visits_periods.html#treatment_bds">“Visit and Period Variables”
 vignette</a>.</p>
 </div>
@@ -2761,16 +2800,16 @@ vignette</a>.</p>
 <h2>Derive Categorization Variables (<code>AVALCATy</code>)</h2>
 <p>We can use the <code>derive_vars_cat()</code> function to derive the
 categorization variables.</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>avalcat_lookup <span class="ot">&lt;-</span> <span class="fu">exprs</span>(</span>
-<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>  <span class="sc">~</span>PARAMCD,  <span class="sc">~</span>condition,   <span class="sc">~</span>AVALCAT1, <span class="sc">~</span>AVALCA1N,</span>
-<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>  <span class="st">&quot;HEIGHT&quot;</span>,  AVAL <span class="sc">&gt;</span> <span class="dv">140</span>,   <span class="st">&quot;&gt;140 cm&quot;</span>,         <span class="dv">1</span>,</span>
-<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>  <span class="st">&quot;HEIGHT&quot;</span>, AVAL <span class="sc">&lt;=</span> <span class="dv">140</span>, <span class="st">&quot;&lt;= 140 cm&quot;</span>,         <span class="dv">2</span></span>
-<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>)</span>
-<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
-<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a>  <span class="fu">derive_vars_cat</span>(</span>
-<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a>    <span class="at">definition =</span> avalcat_lookup,</span>
-<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(PARAMCD)</span>
-<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>avalcat_lookup <span class="ot">&lt;-</span> <span class="fu">exprs</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>  <span class="sc">~</span>PARAMCD,  <span class="sc">~</span>condition,   <span class="sc">~</span>AVALCAT1, <span class="sc">~</span>AVALCA1N,</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>  <span class="st">&quot;HEIGHT&quot;</span>,  AVAL <span class="sc">&gt;</span> <span class="dv">140</span>,   <span class="st">&quot;&gt;140 cm&quot;</span>,         <span class="dv">1</span>,</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>  <span class="st">&quot;HEIGHT&quot;</span>, AVAL <span class="sc">&lt;=</span> <span class="dv">140</span>, <span class="st">&quot;&lt;= 140 cm&quot;</span>,         <span class="dv">2</span></span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>)</span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a>  <span class="fu">derive_vars_cat</span>(</span>
+<span id="cb30-8"><a href="#cb30-8" tabindex="-1"></a>    <span class="at">definition =</span> avalcat_lookup,</span>
+<span id="cb30-9"><a href="#cb30-9" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(PARAMCD)</span>
+<span id="cb30-10"><a href="#cb30-10" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -2844,28 +2883,28 @@ pressure from the ADaM IG are derived.</p>
 systolic and diastolic blood pressure. <code>slice_derivation()</code>
 us used to specify the condition and description of the criterion
 depending on the parameter.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
-<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>  <span class="fu">slice_derivation</span>(</span>
-<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>    <span class="at">derivation =</span> derive_vars_crit_flag,</span>
-<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>      <span class="at">values_yn =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>      <span class="at">create_numeric_flag =</span> <span class="cn">TRUE</span></span>
-<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a>    ),</span>
-<span id="cb30-8"><a href="#cb30-8" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
-<span id="cb30-9"><a href="#cb30-9" tabindex="-1"></a>      <span class="at">filter =</span> PARAMCD <span class="sc">==</span> <span class="st">&quot;SYSBP&quot;</span>,</span>
-<span id="cb30-10"><a href="#cb30-10" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb30-11"><a href="#cb30-11" tabindex="-1"></a>        <span class="at">condition =</span> AVAL <span class="sc">&gt;</span> <span class="dv">160</span>,</span>
-<span id="cb30-12"><a href="#cb30-12" tabindex="-1"></a>        <span class="at">description =</span> <span class="st">&quot;Systolic Pressure &gt; 160&quot;</span></span>
-<span id="cb30-13"><a href="#cb30-13" tabindex="-1"></a>      )</span>
-<span id="cb30-14"><a href="#cb30-14" tabindex="-1"></a>    ),</span>
-<span id="cb30-15"><a href="#cb30-15" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
-<span id="cb30-16"><a href="#cb30-16" tabindex="-1"></a>      <span class="at">filter =</span> PARAMCD <span class="sc">==</span> <span class="st">&quot;DIABP&quot;</span>,</span>
-<span id="cb30-17"><a href="#cb30-17" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb30-18"><a href="#cb30-18" tabindex="-1"></a>        <span class="at">condition =</span> AVAL <span class="sc">&gt;</span> <span class="dv">95</span>,</span>
-<span id="cb30-19"><a href="#cb30-19" tabindex="-1"></a>        <span class="at">description =</span> <span class="st">&quot;Diastolic Pressure &gt; 95&quot;</span></span>
-<span id="cb30-20"><a href="#cb30-20" tabindex="-1"></a>      )</span>
-<span id="cb30-21"><a href="#cb30-21" tabindex="-1"></a>    )</span>
-<span id="cb30-22"><a href="#cb30-22" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>  <span class="fu">slice_derivation</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>    <span class="at">derivation =</span> derive_vars_crit_flag,</span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a>      <span class="at">values_yn =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a>      <span class="at">create_numeric_flag =</span> <span class="cn">TRUE</span></span>
+<span id="cb31-7"><a href="#cb31-7" tabindex="-1"></a>    ),</span>
+<span id="cb31-8"><a href="#cb31-8" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
+<span id="cb31-9"><a href="#cb31-9" tabindex="-1"></a>      <span class="at">filter =</span> PARAMCD <span class="sc">==</span> <span class="st">&quot;SYSBP&quot;</span>,</span>
+<span id="cb31-10"><a href="#cb31-10" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb31-11"><a href="#cb31-11" tabindex="-1"></a>        <span class="at">condition =</span> AVAL <span class="sc">&gt;</span> <span class="dv">160</span>,</span>
+<span id="cb31-12"><a href="#cb31-12" tabindex="-1"></a>        <span class="at">description =</span> <span class="st">&quot;Systolic Pressure &gt; 160&quot;</span></span>
+<span id="cb31-13"><a href="#cb31-13" tabindex="-1"></a>      )</span>
+<span id="cb31-14"><a href="#cb31-14" tabindex="-1"></a>    ),</span>
+<span id="cb31-15"><a href="#cb31-15" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
+<span id="cb31-16"><a href="#cb31-16" tabindex="-1"></a>      <span class="at">filter =</span> PARAMCD <span class="sc">==</span> <span class="st">&quot;DIABP&quot;</span>,</span>
+<span id="cb31-17"><a href="#cb31-17" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb31-18"><a href="#cb31-18" tabindex="-1"></a>        <span class="at">condition =</span> AVAL <span class="sc">&gt;</span> <span class="dv">95</span>,</span>
+<span id="cb31-19"><a href="#cb31-19" tabindex="-1"></a>        <span class="at">description =</span> <span class="st">&quot;Diastolic Pressure &gt; 95&quot;</span></span>
+<span id="cb31-20"><a href="#cb31-20" tabindex="-1"></a>      )</span>
+<span id="cb31-21"><a href="#cb31-21" tabindex="-1"></a>    )</span>
+<span id="cb31-22"><a href="#cb31-22" tabindex="-1"></a>  )</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="17%" />
@@ -2983,18 +3022,18 @@ depending on the parameter.</p>
 <p>The second criterion is based on <code>AVAL</code> and
 <code>CHG</code> and is derived for systolic blood pressure only. Thus
 <code>restrict_derivation()</code> is used.</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
-<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>  <span class="fu">restrict_derivation</span>(</span>
-<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>    <span class="at">derivation =</span> derive_vars_crit_flag,</span>
-<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a>      <span class="at">condition =</span> AVAL <span class="sc">&gt;</span> <span class="dv">160</span> <span class="sc">&amp;</span> CHG <span class="sc">&gt;</span> <span class="dv">10</span>,</span>
-<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a>      <span class="at">description =</span> <span class="st">&quot;Systolic Pressure &gt; 160 and Change from Baseline in Systolic Pressure &gt; 10&quot;</span>,</span>
-<span id="cb31-7"><a href="#cb31-7" tabindex="-1"></a>      <span class="at">crit_nr =</span> <span class="dv">2</span>,</span>
-<span id="cb31-8"><a href="#cb31-8" tabindex="-1"></a>      <span class="at">values_yn =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb31-9"><a href="#cb31-9" tabindex="-1"></a>      <span class="at">create_numeric_flag =</span> <span class="cn">TRUE</span></span>
-<span id="cb31-10"><a href="#cb31-10" tabindex="-1"></a>    ),</span>
-<span id="cb31-11"><a href="#cb31-11" tabindex="-1"></a>    <span class="at">filter =</span> PARAMCD <span class="sc">==</span> <span class="st">&quot;SYSBP&quot;</span></span>
-<span id="cb31-12"><a href="#cb31-12" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  <span class="fu">restrict_derivation</span>(</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>    <span class="at">derivation =</span> derive_vars_crit_flag,</span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>      <span class="at">condition =</span> AVAL <span class="sc">&gt;</span> <span class="dv">160</span> <span class="sc">&amp;</span> CHG <span class="sc">&gt;</span> <span class="dv">10</span>,</span>
+<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a>      <span class="at">description =</span> <span class="st">&quot;Systolic Pressure &gt; 160 and Change from Baseline in Systolic Pressure &gt; 10&quot;</span>,</span>
+<span id="cb32-7"><a href="#cb32-7" tabindex="-1"></a>      <span class="at">crit_nr =</span> <span class="dv">2</span>,</span>
+<span id="cb32-8"><a href="#cb32-8" tabindex="-1"></a>      <span class="at">values_yn =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb32-9"><a href="#cb32-9" tabindex="-1"></a>      <span class="at">create_numeric_flag =</span> <span class="cn">TRUE</span></span>
+<span id="cb32-10"><a href="#cb32-10" tabindex="-1"></a>    ),</span>
+<span id="cb32-11"><a href="#cb32-11" tabindex="-1"></a>    <span class="at">filter =</span> PARAMCD <span class="sc">==</span> <span class="st">&quot;SYSBP&quot;</span></span>
+<span id="cb32-12"><a href="#cb32-12" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <colgroup>
 <col width="10%" />
@@ -3138,19 +3177,19 @@ used. The new records include all variables of the selected records.</p>
 valid observation before end of treatment. Set <code>AVISIT</code> to
 <code>&quot;End of Treatment&quot;</code> and assign a unique <code>AVISITN</code>
 value.</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>advs_ex1 <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
-<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>  <span class="fu">derive_extreme_records</span>(</span>
-<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> advs,</span>
-<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
-<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(ADT, AVISITN, ATPTN, AVAL),</span>
-<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;last&quot;</span>,</span>
-<span id="cb32-7"><a href="#cb32-7" tabindex="-1"></a>    <span class="at">filter_add =</span> (<span class="dv">4</span> <span class="sc">&lt;</span> AVISITN <span class="sc">&amp;</span> AVISITN <span class="sc">&lt;=</span> <span class="dv">12</span> <span class="sc">&amp;</span> ANL01FL <span class="sc">==</span> <span class="st">&quot;Y&quot;</span>),</span>
-<span id="cb32-8"><a href="#cb32-8" tabindex="-1"></a>    <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
-<span id="cb32-9"><a href="#cb32-9" tabindex="-1"></a>      <span class="at">AVISIT =</span> <span class="st">&quot;End of Treatment&quot;</span>,</span>
-<span id="cb32-10"><a href="#cb32-10" tabindex="-1"></a>      <span class="at">AVISITN =</span> <span class="dv">99</span>,</span>
-<span id="cb32-11"><a href="#cb32-11" tabindex="-1"></a>      <span class="at">DTYPE =</span> <span class="st">&quot;LOV&quot;</span></span>
-<span id="cb32-12"><a href="#cb32-12" tabindex="-1"></a>    )</span>
-<span id="cb32-13"><a href="#cb32-13" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>advs_ex1 <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>  <span class="fu">derive_extreme_records</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> advs,</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(ADT, AVISITN, ATPTN, AVAL),</span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;last&quot;</span>,</span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a>    <span class="at">filter_add =</span> (<span class="dv">4</span> <span class="sc">&lt;</span> AVISITN <span class="sc">&amp;</span> AVISITN <span class="sc">&lt;=</span> <span class="dv">12</span> <span class="sc">&amp;</span> ANL01FL <span class="sc">==</span> <span class="st">&quot;Y&quot;</span>),</span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a>    <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a>      <span class="at">AVISIT =</span> <span class="st">&quot;End of Treatment&quot;</span>,</span>
+<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a>      <span class="at">AVISITN =</span> <span class="dv">99</span>,</span>
+<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a>      <span class="at">DTYPE =</span> <span class="st">&quot;LOV&quot;</span></span>
+<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a>    )</span>
+<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <colgroup>
 <col width="14%" />
@@ -3297,19 +3336,19 @@ minimum value before end of treatment. If the minimum is attained by
 multiple observations the first one is selected. Set <code>AVISIT</code>
 to <code>&quot;Minimum on Treatment&quot;</code> and assign a unique
 <code>AVISITN</code> value.</p>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>advs_ex1 <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
-<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>  <span class="fu">derive_extreme_records</span>(</span>
-<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> advs,</span>
-<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
-<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(AVAL, ADT, AVISITN, ATPTN),</span>
-<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;first&quot;</span>,</span>
-<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a>    <span class="at">filter_add =</span> (<span class="dv">4</span> <span class="sc">&lt;</span> AVISITN <span class="sc">&amp;</span> AVISITN <span class="sc">&lt;=</span> <span class="dv">12</span> <span class="sc">&amp;</span> ANL01FL <span class="sc">==</span> <span class="st">&quot;Y&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(AVAL)),</span>
-<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a>    <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
-<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a>      <span class="at">AVISIT =</span> <span class="st">&quot;Minimum on Treatment&quot;</span>,</span>
-<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a>      <span class="at">AVISITN =</span> <span class="dv">98</span>,</span>
-<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a>      <span class="at">DTYPE =</span> <span class="st">&quot;MINIMUM&quot;</span></span>
-<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a>    )</span>
-<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>advs_ex1 <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>  <span class="fu">derive_extreme_records</span>(</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> advs,</span>
+<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD),</span>
+<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a>    <span class="at">order =</span> <span class="fu">exprs</span>(AVAL, ADT, AVISITN, ATPTN),</span>
+<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a>    <span class="at">mode =</span> <span class="st">&quot;first&quot;</span>,</span>
+<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a>    <span class="at">filter_add =</span> (<span class="dv">4</span> <span class="sc">&lt;</span> AVISITN <span class="sc">&amp;</span> AVISITN <span class="sc">&lt;=</span> <span class="dv">12</span> <span class="sc">&amp;</span> ANL01FL <span class="sc">==</span> <span class="st">&quot;Y&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(AVAL)),</span>
+<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a>    <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
+<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a>      <span class="at">AVISIT =</span> <span class="st">&quot;Minimum on Treatment&quot;</span>,</span>
+<span id="cb34-10"><a href="#cb34-10" tabindex="-1"></a>      <span class="at">AVISITN =</span> <span class="dv">98</span>,</span>
+<span id="cb34-11"><a href="#cb34-11" tabindex="-1"></a>      <span class="at">DTYPE =</span> <span class="st">&quot;MINIMUM&quot;</span></span>
+<span id="cb34-12"><a href="#cb34-12" tabindex="-1"></a>    )</span>
+<span id="cb34-13"><a href="#cb34-13" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <colgroup>
 <col width="13%" />
@@ -3459,15 +3498,15 @@ only the variables specified by <code>by_vars</code> and
 <p>For each subject, Vital Signs parameter, visit, and date add a record
 holding the average value for observations on that date. Set
 <code>DTYPE</code> to <code>AVERAGE</code>.</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>advs_ex2 <span class="ot">&lt;-</span> <span class="fu">derive_summary_records</span>(</span>
-<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>  advs,</span>
-<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> advs,</span>
-<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD, VISITNUM, ADT),</span>
-<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a>  <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
-<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a>    <span class="at">AVAL =</span> <span class="fu">mean</span>(AVAL, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb34-7"><a href="#cb34-7" tabindex="-1"></a>    <span class="at">DTYPE =</span> <span class="st">&quot;AVERAGE&quot;</span></span>
-<span id="cb34-8"><a href="#cb34-8" tabindex="-1"></a>  )</span>
-<span id="cb34-9"><a href="#cb34-9" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>advs_ex2 <span class="ot">&lt;-</span> <span class="fu">derive_summary_records</span>(</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>  advs,</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> advs,</span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, PARAMCD, VISITNUM, ADT),</span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>  <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
+<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a>    <span class="at">AVAL =</span> <span class="fu">mean</span>(AVAL, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a>    <span class="at">DTYPE =</span> <span class="st">&quot;AVERAGE&quot;</span></span>
+<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a>  )</span>
+<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -3571,16 +3610,16 @@ holding the average value for observations on that date. Set
 records.</p>
 <p>Below is an example of creating <code>Mean Arterial Pressure</code>
 (<code>PARAMCD = MAP2</code>) with an alternative formula.</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>advs_ex3 <span class="ot">&lt;-</span> <span class="fu">derive_param_computed</span>(</span>
-<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>  advs,</span>
-<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID, VISIT, ATPT),</span>
-<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>  <span class="at">parameters =</span> <span class="fu">c</span>(<span class="st">&quot;SYSBP&quot;</span>, <span class="st">&quot;DIABP&quot;</span>),</span>
-<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>  <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
-<span id="cb35-6"><a href="#cb35-6" tabindex="-1"></a>    <span class="at">AVAL =</span> (AVAL.SYSBP <span class="sc">-</span> AVAL.DIABP) <span class="sc">/</span> <span class="dv">3</span> <span class="sc">+</span> AVAL.DIABP,</span>
-<span id="cb35-7"><a href="#cb35-7" tabindex="-1"></a>    <span class="at">PARAMCD =</span> <span class="st">&quot;MAP2&quot;</span>,</span>
-<span id="cb35-8"><a href="#cb35-8" tabindex="-1"></a>    <span class="at">PARAM =</span> <span class="st">&quot;Mean Arterial Pressure 2 (mmHg)&quot;</span></span>
-<span id="cb35-9"><a href="#cb35-9" tabindex="-1"></a>  )</span>
-<span id="cb35-10"><a href="#cb35-10" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>advs_ex3 <span class="ot">&lt;-</span> <span class="fu">derive_param_computed</span>(</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>  advs,</span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID, VISIT, ATPT),</span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a>  <span class="at">parameters =</span> <span class="fu">c</span>(<span class="st">&quot;SYSBP&quot;</span>, <span class="st">&quot;DIABP&quot;</span>),</span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a>  <span class="at">set_values_to =</span> <span class="fu">exprs</span>(</span>
+<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a>    <span class="at">AVAL =</span> (AVAL.SYSBP <span class="sc">-</span> AVAL.DIABP) <span class="sc">/</span> <span class="dv">3</span> <span class="sc">+</span> AVAL.DIABP,</span>
+<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a>    <span class="at">PARAMCD =</span> <span class="st">&quot;MAP2&quot;</span>,</span>
+<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a>    <span class="at">PARAM =</span> <span class="st">&quot;Mean Arterial Pressure 2 (mmHg)&quot;</span></span>
+<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a>  )</span>
+<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a>)</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="14%" />
@@ -3680,14 +3719,14 @@ records.</p>
 <code>ASEQ</code>. Note that creating <code>ASEQ</code> is not required
 for all ADaM datasets according to the ADaM IG, and this is just for
 demonstration purpose. An example call is:</p>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a><span class="co"># Calculate ASEQ (Optional Variable)</span></span>
-<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_obs_number</span>(</span>
-<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a>  advs,</span>
-<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a>  <span class="at">new_var =</span> ASEQ,</span>
-<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID),</span>
-<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a>  <span class="at">order =</span> <span class="fu">exprs</span>(PARAMCD, ADT, AVISITN, VISITNUM, ATPTN),</span>
-<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a>  <span class="at">check_type =</span> <span class="st">&quot;error&quot;</span></span>
-<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="co"># Calculate ASEQ (Optional Variable)</span></span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>advs <span class="ot">&lt;-</span> <span class="fu">derive_var_obs_number</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>  advs,</span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a>  <span class="at">new_var =</span> ASEQ,</span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID),</span>
+<span id="cb37-6"><a href="#cb37-6" tabindex="-1"></a>  <span class="at">order =</span> <span class="fu">exprs</span>(PARAMCD, ADT, AVISITN, VISITNUM, ATPTN),</span>
+<span id="cb37-7"><a href="#cb37-7" tabindex="-1"></a>  <span class="at">check_type =</span> <span class="st">&quot;error&quot;</span></span>
+<span id="cb37-8"><a href="#cb37-8" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -3799,11 +3838,11 @@ demonstration purpose. An example call is:</p>
 <p>If needed, the other <code>ADSL</code> variables can now be added.
 List of ADSL variables already merged held in vector
 <code>adsl_vars</code></p>
-<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
-<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>  <span class="fu">derive_vars_merged</span>(</span>
-<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> <span class="fu">select</span>(adsl, <span class="sc">!!!</span><span class="fu">negate_vars</span>(adsl_vars)),</span>
-<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID)</span>
-<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a>advs <span class="ot">&lt;-</span> advs <span class="sc">%&gt;%</span></span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a>  <span class="fu">derive_vars_merged</span>(</span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> <span class="fu">select</span>(adsl, <span class="sc">!!!</span><span class="fu">negate_vars</span>(adsl_vars)),</span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID)</span>
+<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">

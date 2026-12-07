@@ -75,6 +75,8 @@ Only observations fulfilling the specified condition are taken into account
 for summarizing. If the argument is not specified, all observations are
 considered.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -113,7 +115,7 @@ matching observation in the input dataset are ignored.
 }
 }
 \seealso{
-\code{\link[=derive_summary_records]{derive_summary_records()}}, \code{\link[=get_summary_records]{get_summary_records()}}
+\code{\link[=derive_summary_records]{derive_summary_records()}}
 
 General Derivation Functions for all ADaMs that returns variable appended to dataset:
 \code{\link[=derive_var_extreme_flag]{derive_var_extreme_flag()}},
@@ -171,6 +173,7 @@ and visit are derived and merged back onto the input dataset:
     SUMVIS = sum(AVAL, na.rm = TRUE)
   )
 )
+#> # An admiral dataset
 #> # A tibble: 9 × 6
 #>   USUBJID AVISIT  ASEQ  AVAL MEANVIS SUMVIS
 #>   <chr>   <chr>  <dbl> <dbl>   <dbl>  <dbl>
@@ -187,7 +190,7 @@ and visit are derived and merged back onto the input dataset:
 In the example above, subject \code{"1"} at \code{"WEEK 2"} has only missing
 \code{AVAL} values, so \code{MEANVIS} is \code{NaN} (the result of
 \code{mean(NA, na.rm = TRUE)}) and \code{SUMVIS} is \code{0}. Note that \code{missing_values}
-cannot be used here because the by group \emph{exists} in \code{dataset_add} — it
+cannot be used here because the by group \emph{exists} in \code{dataset_add} - it
 merely produces \code{NaN}. To coerce \code{NaN} to \code{NA}, apply a follow-up
 \code{mutate()} step:
 
@@ -201,6 +204,7 @@ merely produces \code{NaN}. To coerce \code{NaN} to \code{NA}, apply a follow-up
   )
 ) \%>\%
   mutate(MEANVIS = ifelse(is.nan(MEANVIS), NA_real_, MEANVIS))
+#> # An admiral dataset
 #> # A tibble: 9 × 6
 #>   USUBJID AVISIT  ASEQ  AVAL MEANVIS SUMVIS
 #>   <chr>   <chr>  <dbl> <dbl>   <dbl>  <dbl>
@@ -250,6 +254,7 @@ derive_vars_merged_summary(
   new_vars = exprs(MEANPBL = mean(AVAL, na.rm = TRUE)),
   filter_add = ADY > 0
 )
+#> # An admiral dataset
 #> # A tibble: 3 × 2
 #>   USUBJID MEANPBL
 #>   <chr>     <dbl>
@@ -278,6 +283,7 @@ for all subjects:
   new_vars = exprs(NVIS = n_distinct(AVISIT)),
   missing_values = exprs(NVIS = 0)
 )
+#> # An admiral dataset
 #> # A tibble: 3 × 2
 #>   USUBJID  NVIS
 #>   <chr>   <dbl>
@@ -304,6 +310,7 @@ derive_vars_merged_summary(
   by_vars = exprs(USUBJID, AVISIT = VISIT),
   new_vars = exprs(MEANVIS = mean(AVAL, na.rm = TRUE))
 )
+#> # An admiral dataset
 #> # A tibble: 9 × 5
 #>   USUBJID AVISIT  ASEQ  AVAL MEANVIS
 #>   <chr>   <chr>  <dbl> <dbl>   <dbl>
@@ -350,6 +357,7 @@ derive_vars_merged_summary(
   filter_add = AVISIT == "BASELINE",
   new_vars = exprs(LESIONSBL = paste(LESIONID, collapse = ", "))
 )
+#> # An admiral dataset
 #> # A tibble: 3 × 2
 #>   USUBJID LESIONSBL                     
 #>   <chr>   <chr>                         

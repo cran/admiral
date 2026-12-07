@@ -136,6 +136,8 @@ functions which should not apply to all observations but only from a
 certain observation before the current observation up to the current
 observation. For an example see the last example below.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -151,6 +153,8 @@ observations are considered, i.e., the observation is not flagged.
 This parameter should be specified if \code{filter_join} contains summary
 functions which should not apply to all observations but only up to the
 confirmation assessment. For an example see the third example below.
+
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
 
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
@@ -169,6 +173,8 @@ condition.
 The condition can include summary functions like \code{all()} or \code{any()}. The
 additional dataset is grouped by the by variables (\code{by_vars}).
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -184,6 +190,8 @@ observation. For example, \code{filter_join = AVALC == "CR" & all(AVALC.join \%i
 selects observations with response "CR" and for all observations up to the
 confirmation observation the response is "CR" or "NE" and there is at most
 one "NE".
+
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
 
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
@@ -381,6 +389,7 @@ derive_var_joined_exist_flag(
   join_type = "all",
   filter_join = ADURN > 30 & ACOVFL.join == "Y" & ADY.join <= ADY + 7
 )
+#> # An admiral dataset
 #> # A tibble: 10 × 5
 #>    USUBJID   ADY ACOVFL ADURN ALCOVFL
 #>    <chr>   <dbl> <chr>  <dbl> <chr>  
@@ -430,6 +439,7 @@ derive_var_joined_exist_flag(
   true_value = 1,
   false_value = 0
 )
+#> # An admiral dataset
 #> # A tibble: 9 × 4
 #>   USUBJID AVISITN AVALC CONFFLN
 #>   <chr>     <dbl> <chr>   <dbl>
@@ -477,6 +487,7 @@ up to the \code{"0"} (excluding the \code{"0"}) are \code{"+"} or \code{"++"} th
   first_cond_lower = val.join == "++",
   filter_join = val == "0" & all(val.join \%in\% c("+", "++"))
 )
+#> # An admiral dataset
 #> # A tibble: 12 × 4
 #>    subj    day val   flag 
 #>    <chr> <dbl> <chr> <chr>
@@ -508,6 +519,7 @@ to the first \code{"++"} after the \code{"0"} are \code{"+"} or \code{"++"} the
   first_cond_upper = val.join == "++",
   filter_join = val == "0" & all(val.join \%in\% c("+", "++"))
 )
+#> # An admiral dataset
 #> # A tibble: 12 × 4
 #>    subj    day val   flag 
 #>    <chr> <dbl> <chr> <chr>
@@ -569,6 +581,7 @@ derive_var_joined_exist_flag(
   filter_join = AVALC == "CR" & all(AVALC.join \%in\% c("CR", "NE")) &
     count_vals(var = AVALC.join, val = "NE") <= 1
 )
+#> # An admiral dataset
 #> # A tibble: 14 × 4
 #>    USUBJID AVISITN AVALC CONFFL
 #>    <chr>     <dbl> <chr> <chr> 
@@ -641,6 +654,7 @@ derive_var_joined_exist_flag(
         count_vals(var = AVALC.join, val = "CR") == 0
     )
 )
+#> # An admiral dataset
 #> # A tibble: 14 × 4
 #>    USUBJID   ADY AVALC CONFFL
 #>    <chr>   <dbl> <chr> <chr> 
@@ -692,6 +706,7 @@ derive_var_joined_exist_flag(
   filter_join = CRIT1FL == "Y" & CRIT1FL.join == "Y" &
     (tmp_obs_nr + 1 == tmp_obs_nr.join | tmp_obs_nr == max(tmp_obs_nr.join))
 )
+#> # An admiral dataset
 #> # A tibble: 10 × 4
 #>    USUBJID AVISITN CRIT1FL CONFFL
 #>    <chr>     <dbl> <chr>   <chr> 
@@ -734,6 +749,7 @@ derive_var_joined_exist_flag(
     & EXDOSE < EXDOSE.join # Dose is lower than previous
   )
 )
+#> # An admiral dataset
 #> # A tibble: 7 × 4
 #>   USUBJID EXSTDTM          EXDOSE DOSREDFL
 #>   <chr>   <chr>             <dbl> <chr>   
@@ -771,6 +787,7 @@ derive_var_joined_exist_flag(
   join_type = "all",
   filter_join = all(CHGCAT1.join == "Worsened" | ADY > ADY.join)
 )
+#> # An admiral dataset
 #> # A tibble: 7 × 5
 #>   USUBJID PARAMCD   ADY CHGCAT1  DDETERFL
 #>   <chr>   <chr>   <dbl> <chr>    <chr>   
@@ -809,6 +826,7 @@ derive_var_joined_exist_flag(
   order = exprs(AVISITN),
   filter_join = AVALC == "Y" & AVALC.join == "Y"
 )
+#> # An admiral dataset
 #> # A tibble: 7 × 5
 #>   USUBJID AVISITN   ADY AVALC CONFFL
 #>   <chr>     <dbl> <dbl> <chr> <chr> 
@@ -832,6 +850,7 @@ accessed by calling \code{get_duplicates_dataset()}:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{get_duplicates_dataset()
 #> Duplicate records with respect to `USUBJID` and `AVISITN`.
+#> # An admiral dataset
 #> # A tibble: 2 × 4
 #>   USUBJID AVISITN   ADY AVALC
 #> * <chr>     <dbl> <dbl> <chr>
@@ -853,6 +872,7 @@ flagged. Thus the warning can be suppressed by specifying \code{check_type = "no
   filter_join = AVALC == "Y" & AVALC.join == "Y",
   check_type = "none"
 )
+#> # An admiral dataset
 #> # A tibble: 7 × 5
 #>   USUBJID AVISITN   ADY AVALC CONFFL
 #>   <chr>     <dbl> <dbl> <chr> <chr> 

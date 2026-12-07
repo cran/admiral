@@ -22,8 +22,12 @@ test_that("create_single_dose_dataset Test 1: Works as expected for Q*/EVERY * c
     "STUDY01", "P02",    "ONCE",    ymd("2021-02-02"), ymd("2021-02-02")
   )
 
+  actual_output <- create_single_dose_dataset(input)
+
+  expect_s3_class(actual_output, "admiral_df")
+
   expect_dfs_equal(
-    create_single_dose_dataset(input),
+    actual_output,
     expected_output,
     keys = "ASTDT"
   )
@@ -423,5 +427,96 @@ test_that("create_single_dose_dataset Test 12: Error if lookup_column contains d
     regexp = paste0(
       "Dataset contains duplicate records with respect to `Value`"
     )
+  )
+})
+
+## Test 13: Error if DOSE_WINDOW contains unsupported values ----
+test_that("create_single_dose_dataset Test 13: Error if DOSE_WINDOW is unsupported or missing", {
+  input <- tribble(
+    ~STUDYID,  ~USUBJID, ~EXDOSFRQ, ~ASTDT,            ~AENDT,
+    "STUDY01", "P01",    "QD",      ymd("2021-01-01"), ymd("2021-01-03")
+  )
+
+  expect_snapshot(
+    create_single_dose_dataset(
+      input,
+      lookup_table = tribble(
+        ~Value, ~DOSE_COUNT, ~DOSE_WINDOW, ~CONVERSION_FACTOR,
+        "QD",   1,           "FORTNIGHT",  1
+      ),
+      lookup_column = Value
+    ),
+    error = TRUE
+  )
+
+  expect_snapshot(
+    create_single_dose_dataset(
+      input,
+      lookup_table = tribble(
+        ~Value, ~DOSE_COUNT, ~DOSE_WINDOW, ~CONVERSION_FACTOR,
+        "QD", 1, NA_character_, 1
+      ),
+      lookup_column = Value
+    ),
+    error = TRUE
+  )
+})
+
+## Test 14: Unused lookup rows with unsupported DOSE_WINDOW do not cause an error ----
+test_that("create_single_dose_dataset Test 14: Unused unsupported DOSE_WINDOW is ignored", {
+  input <- tribble(
+    ~STUDYID,  ~USUBJID, ~EXDOSFRQ, ~ASTDT,            ~AENDT,
+    "STUDY01", "P01",    "QD",      ymd("2021-01-01"), ymd("2021-01-03")
+  )
+
+  actual_output <- create_single_dose_dataset(
+    input,
+    lookup_table = tribble(
+      ~Value, ~DOSE_COUNT, ~DOSE_WINDOW, ~CONVERSION_FACTOR,
+      "QD",   1,           "DAY",        1,
+      "XX",   1,           "FORTNIGHT",  1
+    ),
+    lookup_column = Value
+  )
+
+  expect_equal(nrow(actual_output), 3L)
+})
+
+## Test 15: Works as expected for # TIMES PER DAY cases ----
+test_that("create_single_dose_dataset Test 15: Works as expected for # TIMES PER DAY cases", {
+  input <- tibble::tribble(
+    ~STUDYID, ~USUBJID, ~EXDOSFRQ, ~ASTDT, ~ASTDTM, ~AENDT, ~AENDTM,
+    "STUDY01", "P01", "6 TIMES PER DAY", ymd("2021-01-01"), ymd_hms("2021-01-01 00:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 20:00:00")
+  )
+  expected_output <- tibble::tribble(
+    ~STUDYID, ~USUBJID, ~EXDOSFRQ, ~ASTDT, ~ASTDTM, ~AENDT, ~AENDTM,
+    "STUDY01", "P01", "ONCE", ymd("2021-01-01"), ymd_hms("2021-01-01 00:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 00:00:00"),
+    "STUDY01", "P01", "ONCE", ymd("2021-01-01"), ymd_hms("2021-01-01 04:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 04:00:00"),
+    "STUDY01", "P01", "ONCE", ymd("2021-01-01"), ymd_hms("2021-01-01 08:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 08:00:00"),
+    "STUDY01", "P01", "ONCE", ymd("2021-01-01"), ymd_hms("2021-01-01 12:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 12:00:00"),
+    "STUDY01", "P01", "ONCE", ymd("2021-01-01"), ymd_hms("2021-01-01 16:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 16:00:00"),
+    "STUDY01", "P01", "ONCE", ymd("2021-01-01"), ymd_hms("2021-01-01 20:00:00"),
+    ymd("2021-01-01"), ymd_hms("2021-01-01 20:00:00")
+  )
+
+  expect_dfs_equal(
+    create_single_dose_dataset(
+      dataset = input,
+      start_date = ASTDT,
+      start_datetime = ASTDTM,
+      end_date = AENDT,
+      end_datetime = AENDTM,
+      keep_source_vars = exprs(
+        !!!get_admiral_option("subject_keys"), EXDOSFRQ, ASTDT, ASTDTM, AENDT, AENDTM
+      )
+    ),
+    expected_output,
+    keys = "ASTDTM"
   )
 })

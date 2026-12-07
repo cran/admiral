@@ -430,10 +430,21 @@ result in invalid dates, e.g.,</p>
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">time_imputation =</span> <span class="st">&quot;00:00:00&quot;</span></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; Error in `impute_dtc_dtm()`:</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; ! Some imputed dates are invalid.</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; ℹ `date_imputation` is set to &quot;12-31&quot;. Are you sure that with this value you</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   are generating all valid dates? E.g. `date_imputation = 31` would impute</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   &quot;2020-02&quot; to &quot;2020-02-31&quot;, which is invalid.</span></span></code></pre></div>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; ! 1 datetime is invalid, possibly due to a data issue or as a result of</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;   imputation. Please review the function arguments and/or your data and correct</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   your selection. See the problematic datetime below, where the raw datetime is</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   what is passed to the function and the final datetime is the result of any</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   imputation:</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; • Raw datetime 2019-02, final datetime 2019-02-31T00:00:00.</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; ℹ You can control whether this is a message/warning/error, or switch it off</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;   entirely, through the `check_datetime_type` argument.</span></span></code></pre></div>
+<p>Note the text in the error message, which reminds you that if you
+wish to allow the function to continue executing and just throw a
+warning (for instance if the source of the problem is a temporary data
+issue rather than the imputation itself, e.g. a source value of
+<code>2019-13</code>), you can set the <code>check_datetime_type</code>
+argument to <code>&quot;warning&quot;</code>, which will turn any invalid datetime
+strings to <code>NA</code> rather than stop execution entirely.</p>
 <p>Therefore the keywords <code>&quot;first&quot;</code> or <code>&quot;last&quot;</code>
 can be specified in <code>date_imputation</code> to request that missing
 parts are replaced by the first or last possible value - giving us a
@@ -594,6 +605,9 @@ the year is not possible.</p>
 <span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a>  )</span>
 <span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a>)</span>
 <span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt; [1] &quot;2019-02-25T23:59:59&quot; &quot;2020-01-01T23:59:59&quot;</span></span></code></pre></div>
+<p>See the <code>derive_vars_dt()</code> and
+<code>derive_vars_dtm()</code> function documentation for more details
+and examples on minimum and maximum dates.</p>
 </div>
 </div>
 <div id="imputation-flags" class="section level1">
@@ -828,11 +842,11 @@ with those of <code>TRTSDTM</code>. Therefore <code>2019-10</code> is
 not imputed as <code>2019-11-11 12:34</code>. This ensures that
 collected information is not changed by the imputation.</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>ae <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="sc">~</span>AESTDTC, <span class="sc">~</span>TRTSDTM,</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="sc">~</span>AESTDTC,           <span class="sc">~</span>TRTSDTM,</span>
 <span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="st">&quot;2019-08-09T12:34&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="st">&quot;2019-10&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="st">&quot;2019-11&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="st">&quot;2019-10&quot;</span>,          <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="st">&quot;2019-11&quot;</span>,          <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>,       <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>)</span>
 <span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
 <span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
 <span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>    <span class="at">dtc =</span> AESTDTC,</span>
@@ -890,6 +904,89 @@ collected information is not changed by the imputation.</p>
 </tr>
 </tbody>
 </table>
+<p>The previous example may result in imputed event start dates after
+event end dates. For example, if the event end date
+(<code>AEENDTC</code>) of the third event in the example is
+<code>2019-11-10</code>, it would be before the imputed event start date
+of <code>2019-11-11</code>. This can be avoided by specifying the
+<code>max_dates_strict</code> argument.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>ae <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="sc">~</span>AESTDTC,           <span class="sc">~</span>AEENDTC,     <span class="sc">~</span>TRTSDTM,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="st">&quot;2019-08-09T12:34&quot;</span>, <span class="st">&quot;2019-08-10&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="st">&quot;2019-10&quot;</span>,          <span class="st">&quot;2019-10-22&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="st">&quot;2019-11&quot;</span>,          <span class="st">&quot;2019-11-10&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>,       <span class="st">&quot;2019-12-06&quot;</span>, <span class="fu">ymd_hm</span>(<span class="st">&quot;2019-11-11T12:34&quot;</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>    <span class="at">dtc =</span> AEENDTC,</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AEN&quot;</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>    <span class="at">date_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>    <span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>    <span class="at">dtc =</span> AESTDTC,</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AST&quot;</span>,</span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>    <span class="at">date_imputation =</span> <span class="st">&quot;first&quot;</span>,</span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>    <span class="at">time_imputation =</span> <span class="st">&quot;first&quot;</span>,</span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a>    <span class="at">min_dates =</span> <span class="fu">exprs</span>(TRTSDTM),</span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a>    <span class="at">max_dates_strict =</span> <span class="fu">exprs</span>(AENDTM)</span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a>  )</span></code></pre></div>
+<table>
+<colgroup>
+<col width="17%" />
+<col width="11%" />
+<col width="21%" />
+<col width="7%" />
+<col width="21%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">AESTDTC</th>
+<th align="left">AEENDTC</th>
+<th align="left">ASTDTM</th>
+<th align="left">ASTDTF</th>
+<th align="left">AENDTM</th>
+<th align="left">TRTSDTM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2019-08-09T12:34</td>
+<td align="left">2019-08-10</td>
+<td align="left">2019-08-09 12:34:00</td>
+<td align="left">NA</td>
+<td align="left">2019-08-10 23:59:59</td>
+<td align="left">2019-11-11 12:34:00</td>
+</tr>
+<tr class="even">
+<td align="left">2019-10</td>
+<td align="left">2019-10-22</td>
+<td align="left">2019-10-01 00:00:00</td>
+<td align="left">D</td>
+<td align="left">2019-10-22 23:59:59</td>
+<td align="left">2019-11-11 12:34:00</td>
+</tr>
+<tr class="odd">
+<td align="left">2019-11</td>
+<td align="left">2019-11-10</td>
+<td align="left">2019-11-01 00:00:00</td>
+<td align="left">D</td>
+<td align="left">2019-11-10 23:59:59</td>
+<td align="left">2019-11-11 12:34:00</td>
+</tr>
+<tr class="even">
+<td align="left">2019-12-04</td>
+<td align="left">2019-12-06</td>
+<td align="left">2019-12-04 00:00:00</td>
+<td align="left">NA</td>
+<td align="left">2019-12-06 23:59:59</td>
+<td align="left">2019-11-11 12:34:00</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div id="avoid-imputed-dates-after-a-particular-date" class="section level2">
 <h2>Avoid Imputed Dates After a Particular Date</h2>
@@ -902,21 +999,21 @@ off or death. This can be achieved by specifying the dates for the
 although it is after the data cut off date. It may make sense to replace
 it by the data cut off date but this is not part of the imputation. It
 should be done in a separate data cleaning or data cut off step.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>ae <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="sc">~</span>AEENDTC, <span class="sc">~</span>DTHDT, <span class="sc">~</span>DCUTDT,</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="st">&quot;2019-08-09T12:34&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-11-11&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>),</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="st">&quot;2019-11&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-11-11&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>),</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="st">&quot;2019-12&quot;</span>, <span class="cn">NA</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>),</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>, <span class="cn">NA</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>)</span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>    <span class="at">dtc =</span> AEENDTC,</span>
-<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AEN&quot;</span>,</span>
-<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
-<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>    <span class="at">date_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
-<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>    <span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
-<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>    <span class="at">max_dates =</span> <span class="fu">exprs</span>(DTHDT, DCUTDT)</span>
-<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>ae <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="sc">~</span>AEENDTC,           <span class="sc">~</span>DTHDT,            <span class="sc">~</span>DCUTDT,</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="st">&quot;2019-08-09T12:34&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-11-11&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>),</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="st">&quot;2019-11&quot;</span>,          <span class="fu">ymd</span>(<span class="st">&quot;2019-11-11&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="st">&quot;2019-12&quot;</span>,          <span class="cn">NA</span>,                <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>),</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>,       <span class="cn">NA</span>,                <span class="fu">ymd</span>(<span class="st">&quot;2019-12-02&quot;</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>    <span class="at">dtc =</span> AEENDTC,</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AEN&quot;</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>    <span class="at">date_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>    <span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>    <span class="at">max_dates =</span> <span class="fu">exprs</span>(DTHDT, DCUTDT)</span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>  )</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="23%" />
@@ -977,20 +1074,20 @@ should be done in a separate data cleaning or data cut off step.</p>
 <p>If imputation is required without creating a new variable the
 <code>convert_dtc_to_dt()</code> function can be called to obtain a
 vector of imputed dates. It can be used for example in conditions:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>mh <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="sc">~</span>MHSTDTC,     <span class="sc">~</span>TRTSDT,</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="st">&quot;2019-04&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>),</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="st">&quot;2019-04-01&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>),</span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="st">&quot;2019-05&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>),</span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="st">&quot;2019-06-21&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>)</span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>    <span class="fu">convert_dtc_to_dt</span>(</span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>      MHSTDTC,</span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>      <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>      <span class="at">date_imputation =</span> <span class="st">&quot;first&quot;</span></span>
-<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>    ) <span class="sc">&lt;</span> TRTSDT</span>
-<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>mh <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="sc">~</span>MHSTDTC,     <span class="sc">~</span>TRTSDT,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="st">&quot;2019-04&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="st">&quot;2019-04-01&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="st">&quot;2019-05&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="st">&quot;2019-06-21&quot;</span>, <span class="fu">ymd</span>(<span class="st">&quot;2019-04-15&quot;</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>  <span class="fu">filter</span>(</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>    <span class="fu">convert_dtc_to_dt</span>(</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>      MHSTDTC,</span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>      <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>      <span class="at">date_imputation =</span> <span class="st">&quot;first&quot;</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>    ) <span class="sc">&lt;</span> TRTSDT</span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -1014,28 +1111,28 @@ vector of imputed dates. It can be used for example in conditions:</p>
 <h2>Using More Than One Imputation Rule for a Variable</h2>
 <p>Using different imputation rules depending on the observation can be
 done by using <code>slice_derivation()</code>.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>vs <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="sc">~</span>VSDTC, <span class="sc">~</span>VSTPT,</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="st">&quot;2019-08-09T12:34&quot;</span>, <span class="cn">NA</span>,</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="st">&quot;2019-10-12&quot;</span>, <span class="st">&quot;PRE-DOSE&quot;</span>,</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="st">&quot;2019-11-10&quot;</span>, <span class="cn">NA</span>,</span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>, <span class="cn">NA</span></span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>  <span class="fu">slice_derivation</span>(</span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>    <span class="at">derivation =</span> derive_vars_dtm,</span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(</span>
-<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>      <span class="at">dtc =</span> VSDTC,</span>
-<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>      <span class="at">new_vars_prefix =</span> <span class="st">&quot;A&quot;</span></span>
-<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>    ),</span>
-<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
-<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>      <span class="at">filter =</span> VSTPT <span class="sc">==</span> <span class="st">&quot;PRE-DOSE&quot;</span>,</span>
-<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(<span class="at">time_imputation =</span> <span class="st">&quot;first&quot;</span>)</span>
-<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a>    ),</span>
-<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
-<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a>      <span class="at">filter =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(<span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span>)</span>
-<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a>    )</span>
-<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>vs <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="sc">~</span>VSDTC, <span class="sc">~</span>VSTPT,</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="st">&quot;2019-08-09T12:34&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="st">&quot;2019-10-12&quot;</span>, <span class="st">&quot;PRE-DOSE&quot;</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="st">&quot;2019-11-10&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="st">&quot;2019-12-04&quot;</span>, <span class="cn">NA</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="fu">slice_derivation</span>(</span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>    <span class="at">derivation =</span> derive_vars_dtm,</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">params</span>(</span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>      <span class="at">dtc =</span> VSDTC,</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>      <span class="at">new_vars_prefix =</span> <span class="st">&quot;A&quot;</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>    ),</span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a>      <span class="at">filter =</span> VSTPT <span class="sc">==</span> <span class="st">&quot;PRE-DOSE&quot;</span>,</span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(<span class="at">time_imputation =</span> <span class="st">&quot;first&quot;</span>)</span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a>    ),</span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a>    <span class="fu">derivation_slice</span>(</span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a>      <span class="at">filter =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a>      <span class="at">args =</span> <span class="fu">params</span>(<span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span>)</span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a>    )</span>
+<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">

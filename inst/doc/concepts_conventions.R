@@ -24,6 +24,45 @@ mean(c(1, NA, 2))
 ## -----------------------------------------------------------------------------
 mean(c(1, NA, 2), na.rm = TRUE)
 
+## -----------------------------------------------------------------------------
+pchg <- (0.9 - 9) / 9 * 100
+pchg
+pchg == -90
+sprintf("%.20f", pchg)
+
+## -----------------------------------------------------------------------------
+adbds <- tribble(
+  ~USUBJID, ~PARAMCD, ~AVAL, ~BASE,
+  "1",      "ABC",      8.3,  18.0,
+  "2",      "ABC",      0.9,   9.0,
+  "3",      "ABC",      0.3,  18.0
+) %>%
+  derive_var_chg() %>%
+  derive_var_pchg()
+
+adbds %>%
+  derive_vars_crit_flag(
+    condition = PCHG <= -90,
+    description = "Reduction >= 90% from baseline",
+    values_yn = TRUE
+  )
+
+## -----------------------------------------------------------------------------
+adbds %>%
+  derive_vars_crit_flag(
+    condition = signif(PCHG, get_admiral_option("signif_digits")) <= -90,
+    description = "Reduction >= 90% from baseline",
+    values_yn = TRUE
+  )
+
+## -----------------------------------------------------------------------------
+adbds %>%
+  derive_vars_crit_flag(
+    condition = PCHG <= -90 | near(PCHG, -90),
+    description = "Reduction >= 90% from baseline",
+    values_yn = TRUE
+  )
+
 ## ----eval = TRUE--------------------------------------------------------------
 library(rlang)
 

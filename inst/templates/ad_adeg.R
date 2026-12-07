@@ -94,7 +94,8 @@ adeg <- adeg %>%
   derive_vars_merged_lookup(
     dataset_add = param_lookup,
     new_vars = exprs(PARAMCD),
-    by_vars = exprs(EGTESTCD)
+    by_vars = exprs(EGTESTCD),
+    check_not_mapped_type = "warning"
   ) %>%
   ## Calculate AVAL and AVALC ----
   mutate(
@@ -311,6 +312,20 @@ adeg <- adeg %>%
     by_vars = exprs(STUDYID, USUBJID)
   )
 
+
+# Check the dataset ----
+# Store the dataset name and key variables, then summarize the dataset. The
+# summary checks that there is one record per key and reports the content of
+# the dataset, comparing its subjects with ADSL
+adeg <- admiral_df(
+  adeg,
+  dataset_name = "ADEG",
+  dataset_keys = exprs(
+    STUDYID, USUBJID, PARAMCD, ADT, AVISITN, VISITNUM, ATPTN, DTYPE
+  )
+)
+
+summary(adeg, adsl = adsl)
 
 # Save output ----
 

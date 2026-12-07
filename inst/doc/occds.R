@@ -61,18 +61,19 @@ dataset_vignette(
 ## ----eval=TRUE----------------------------------------------------------------
 adae <- adae %>%
   derive_vars_dtm(
-    dtc = AESTDTC,
-    new_vars_prefix = "AST",
-    highest_imputation = "M",
-    min_dates = exprs(TRTSDT)
-  ) %>%
-  derive_vars_dtm(
     dtc = AEENDTC,
     new_vars_prefix = "AEN",
     highest_imputation = "M",
     date_imputation = "last",
     time_imputation = "last",
     max_dates = exprs(DTHDT, EOSDT)
+  ) %>%
+  derive_vars_dtm(
+    dtc = AESTDTC,
+    new_vars_prefix = "AST",
+    highest_imputation = "M",
+    min_dates = exprs(TRTSDT),
+    max_dates_strict = exprs(AENDTM)
   ) %>%
   derive_vars_dtm_to_dt(exprs(ASTDTM, AENDTM)) %>%
   derive_vars_dy(
@@ -317,6 +318,9 @@ dataset_vignette(
 )
 
 ## ----eval=TRUE----------------------------------------------------------------
+summary(adae)
+
+## ----eval=TRUE----------------------------------------------------------------
 queries <- admiral::queries
 
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
@@ -361,6 +365,175 @@ adcm_query <- derive_vars_query(adcm, sdg)
 ## ----eval=TRUE, echo=FALSE----------------------------------------------------
 dataset_vignette(adcm_query)
 
+## ----include=FALSE------------------------------------------------------------
+# Stand-in for the company MedDRA database and get_terms() function, so that
+# this article can be run. Not shown to the reader.
+smq_anaphylaxis_db <- tribble(
+  ~TERMCHAR,                  ~SCOPE,   ~ALGCAT,
+  "ANAPHYLACTIC REACTION",    "NARROW", NA,
+  "ANAPHYLACTIC SHOCK",       "NARROW", NA,
+  "ANAPHYLACTOID REACTION",   "NARROW", NA,
+  "CIRCULATORY COLLAPSE",     "BROAD",  "A",
+  "SHOCK",                    "BROAD",  "A",
+  "BRONCHOSPASM",             "BROAD",  "B",
+  "DYSPNOEA",                 "BROAD",  "B",
+  "STRIDOR",                  "BROAD",  "B",
+  "WHEEZING",                 "BROAD",  "B",
+  "ANGIOEDEMA",               "BROAD",  "C",
+  "FLUSHING",                 "BROAD",  "C",
+  "PRURITUS",                 "BROAD",  "C",
+  "URTICARIA",                "BROAD",  "C",
+  "BLOOD PRESSURE DECREASED", "BROAD",  "D",
+  "HYPOTENSION",              "BROAD",  "D",
+  "TACHYCARDIA",              "BROAD",  "D"
+)
+
+get_terms <- function(basket_select, version, keep_id, temp_env) {
+  terms <- smq_anaphylaxis_db
+
+  # a narrow search returns the narrow terms only, a broad search returns all
+  # terms of the SMQ
+  if (!is.na(basket_select$scope) && basket_select$scope == "NARROW") {
+    terms <- filter(terms, SCOPE == "NARROW")
+  }
+
+  # `algorithm_category` is passed in via the `...` argument of
+  # `basket_select()` and restricts the terms to one algorithm category
+  if (!is.null(basket_select$algorithm_category)) {
+    terms <- filter(terms, !is.na(ALGCAT) & ALGCAT == basket_select$algorithm_category)
+  }
+
+  out <- mutate(
+    terms,
+    SRCVAR = "AEDECOD",
+    TERMCHAR,
+    GRPNAME = "Anaphylactic reaction (SMQ)",
+    .keep = "none"
+  )
+  if (keep_id) {
+    out <- mutate(out, GRPID = 20000021L)
+  }
+  out
+}
+
+## -----------------------------------------------------------------------------
+anaphylaxis_queries <- list(
+  query(
+    prefix = "SMQ01",
+    name = auto,
+    id = auto,
+    add_scope_num = TRUE,
+    definition = basket_select(
+      name = "Anaphylactic reaction (SMQ)",
+      scope = "NARROW",
+      type = "smq"
+    )
+  ),
+  query(
+    prefix = "CQ01",
+    name = "Anaphylaxis algorithm category B (upper airway/respiratory)",
+    definition =
+      basket_select(
+        name = "Anaphylactic reaction (SMQ)",
+        scope = NA_character_,
+        type = "smq",
+        algorithm_category = "B"
+      )
+  ),
+  query(
+    prefix = "CQ02",
+    name = "Anaphylaxis algorithm category C (angioedema/urticaria/pruritus/flush)",
+    definition =
+      basket_select(
+        name = "Anaphylactic reaction (SMQ)",
+        scope = NA_character_,
+        type = "smq",
+        algorithm_category = "C"
+      )
+  ),
+  query(
+    prefix = "CQ03",
+    name = "Anaphylaxis algorithm category D (cardiovascular/hypotension)",
+    definition =
+      basket_select(
+        name = "Anaphylactic reaction (SMQ)",
+        scope = NA_character_,
+        type = "smq",
+        algorithm_category = "D"
+      )
+  )
+)
+
+queries_anaphylaxis <- create_query_data(
+  queries = anaphylaxis_queries,
+  get_terms_fun = get_terms,
+  version = "29.1"
+)
+
+## ----echo=FALSE---------------------------------------------------------------
+dataset_vignette(queries_anaphylaxis)
+
+## -----------------------------------------------------------------------------
+adae2 <- tribble(
+  ~USUBJID, ~AESEQ, ~ASTDT,       ~AEDECOD,
+  "01",     1,      "2021-03-05", "Anaphylactic reaction",
+  "01",     2,      "2021-05-12", "Headache",
+  "02",     1,      "2021-02-11", "Confusion",
+  "03",     1,      "2021-04-02", "Dyspnoea",
+  "03",     2,      "2021-04-02", "Urticaria",
+  "04",     1,      "2021-06-18", "Hypotension",
+  "04",     2,      "2021-06-18", "Wheezing",
+  "05",     1,      "2021-07-21", "Hypotension",
+  "06",     1,      "2021-08-03", "Urticaria",
+  "06",     2,      "2021-08-04", "Pruritus",
+  "07",     1,      "2021-09-09", "Nausea",
+  "08",     1,      "2021-01-05", "Dyspnoea",
+  "08",     2,      "2021-06-20", "Urticaria"
+) %>%
+  mutate(ASTDT = ymd(ASTDT))
+
+## -----------------------------------------------------------------------------
+adae_algquery <- adae2 %>%
+  derive_vars_query(dataset_queries = queries_anaphylaxis)
+
+## ----echo=FALSE---------------------------------------------------------------
+dataset_vignette(
+  adae_algquery,
+  display_vars = exprs(
+    USUBJID, AESEQ, AEDECOD, SMQ01NAM,
+    CQ01NAM, CQ02NAM, CQ03NAM
+  )
+)
+
+## -----------------------------------------------------------------------------
+adae_algquery1 <- adae_algquery %>%
+  derive_var_joined_exist_flag(
+    dataset_add = adae_algquery,
+    by_vars = exprs(USUBJID),
+    new_var = ANAPTFL,
+    join_vars = exprs(ASTDT, CQ01NAM, CQ02NAM, CQ03NAM),
+    join_type = "all",
+    filter_join = abs(ASTDT.join - ASTDT) <= 7 &
+      (
+        # a narrow term (Category A) contributes on its own
+        !is.na(SMQ01NAM) |
+          # category B together with category C
+          (!is.na(CQ01NAM) & !is.na(CQ02NAM.join)) |
+          (!is.na(CQ02NAM) & !is.na(CQ01NAM.join)) |
+          # category D together with category B or category C
+          (!is.na(CQ03NAM) & (!is.na(CQ01NAM.join) | !is.na(CQ02NAM.join))) |
+          ((!is.na(CQ01NAM) | !is.na(CQ02NAM)) & !is.na(CQ03NAM.join))
+      )
+  )
+
+## ----echo=FALSE---------------------------------------------------------------
+dataset_vignette(
+  adae_algquery1,
+  display_vars = exprs(
+    USUBJID, AESEQ, ASTDT, AEDECOD, SMQ01NAM, CQ01NAM, CQ02NAM, CQ03NAM, ANAPTFL
+  )
+)
+
 ## ----eval=TRUE, echo=TRUE-----------------------------------------------------
 adae <- adae %>%
   derive_vars_merged(
@@ -376,6 +549,15 @@ dataset_vignette(
     RFENDTC, AGE, AGEU, SEX
   )
 )
+
+## ----eval=TRUE----------------------------------------------------------------
+adae <- admiral_df(
+  adae,
+  dataset_name = "ADAE",
+  dataset_keys = exprs(STUDYID, USUBJID, AESEQ)
+)
+
+summary(adae, adsl = adsl)
 
 ## ----eval=TRUE, echo=TRUE-----------------------------------------------------
 adcm <- tibble::tribble(

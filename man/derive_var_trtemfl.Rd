@@ -178,7 +178,7 @@ if \code{intensity} at treatment start < \code{intensity} and \code{start_date} 
 
 The behavior of \code{derive_var_trtemfl()} is aligned with the proposed
 treatment-emergent AE assignment in the following
-\href{https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087+Recommended+Definition+of++Treatment-Emergent+Adverse+Events+in+Clinical+Trials+.pdf}{PHUSE White Paper}.
+\href{https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087.pdf}{PHUSE White Paper}.
 See the final example in the examples section below.
 }
 \seealso{
@@ -245,6 +245,7 @@ derive_var_trtemfl(
   end_date = AENDT,
   trt_start_date = TRTSDT
 ) \%>\% select(USUBJID, TRTSDT, ASTDT, AENDT, TRTEMFL)
+#> # An admiral dataset
 #> # A tibble: 16 × 5
 #>    USUBJID TRTSDT     ASTDT      AENDT      TRTEMFL
 #>    <chr>   <date>     <date>     <date>     <chr>  
@@ -284,6 +285,7 @@ flagged as treatment-emergent (e.g. record 7).
   trt_end_date = TRTEDT,
   end_window = 10
 ) \%>\% select(USUBJID, TRTSDT, TRTEDT, ASTDT, AENDT, TRTEMFL)
+#> # An admiral dataset
 #> # A tibble: 16 × 6
 #>    USUBJID TRTSDT     TRTEDT     ASTDT      AENDT      TRTEMFL
 #>    <chr>   <date>     <date>     <date>     <date>     <chr>  
@@ -328,6 +330,7 @@ the initial intensity (e.g. records 3 and 9).
   initial_intensity = AEITOXGR,
   intensity = AETOXGR
 ) \%>\% select(USUBJID, TRTSDT, ASTDT, AENDT, AEITOXGR, AETOXGR, TRTEM2FL)
+#> # An admiral dataset
 #> # A tibble: 16 × 7
 #>    USUBJID TRTSDT     ASTDT      AENDT      AEITOXGR AETOXGR TRTEM2FL
 #>    <chr>   <date>     <date>     <date>     <chr>    <chr>   <chr>   
@@ -391,6 +394,7 @@ derive_var_trtemfl(
   intensity = AETOXGR,
   group_var = AEGRPID
 ) \%>\% select(USUBJID, TRTSDT, ASTDT, AENDT, AETOXGR, AEGRPID, TRTEMFL)
+#> # An admiral dataset
 #> # A tibble: 7 × 7
 #>   USUBJID TRTSDT     ASTDT      AENDT      AETOXGR AEGRPID TRTEMFL
 #>   <chr>   <date>     <date>     <date>     <chr>   <chr>   <chr>  
@@ -405,7 +409,7 @@ derive_var_trtemfl(
 
 Here we present more cases (some new, some similar to the examples above)
 which are aligned one-to-one with the scenarios in the
-\href{https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087+Recommended+Definition+of++Treatment-Emergent+Adverse+Events+in+Clinical+Trials+.pdf}{PHUSE White Paper}
+\href{https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087.pdf}{PHUSE White Paper}
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{adae3 <- tribble(
   ~USUBJID, ~TRTSDTM, ~TRTEDTM, ~ASTDTM, ~AENDTM, ~AEITOXGR, ~AETOXGR,
@@ -459,6 +463,7 @@ derive_var_trtemfl(
   subject_keys = exprs(USUBJID)
 ) \%>\%
   select(USUBJID, TRTSDTM, TRTEDTM, ASTDTM, AENDTM, AEITOXGR, AETOXGR, TRTEMFL)
+#> # An admiral dataset
 #> # A tibble: 19 × 8
 #>    USUBJID TRTSDTM    TRTEDTM    ASTDTM     AENDTM     AEITOXGR AETOXGR TRTEMFL
 #>    <chr>   <date>     <date>     <date>     <date>     <chr>    <chr>   <chr>  

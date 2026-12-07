@@ -33,8 +33,10 @@ print(templates)
 \code{\link[=list_all_templates]{list_all_templates()}}
 
 Utilities for printing:
+\code{\link[=print.admiral_df]{print.admiral_df()}},
 \code{\link[=print.duplicates]{print.duplicates()}},
 \code{\link[=print.source]{print.source()}},
+\code{\link[=print.summary_admiral_df]{print.summary_admiral_df()}},
 \code{\link[=print_named_list]{print_named_list()}}
 }
 \concept{utils_print}

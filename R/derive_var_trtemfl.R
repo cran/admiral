@@ -118,7 +118,7 @@
 #'  The behavior of `derive_var_trtemfl()` is aligned with the proposed
 #'  treatment-emergent AE assignment in the following
 # nolint start
-#'  [PHUSE White Paper](https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087+Recommended+Definition+of++Treatment-Emergent+Adverse+Events+in+Clinical+Trials+.pdf).
+#'  [PHUSE White Paper](https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087.pdf).
 # nolint end
 #'  See the final example in the examples section below.
 #'
@@ -276,7 +276,7 @@
 #' @info Here we present more cases (some new, some similar to the examples above)
 #'   which are aligned one-to-one with the scenarios in the
 # nolint start
-#'   [PHUSE White Paper](https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087+Recommended+Definition+of++Treatment-Emergent+Adverse+Events+in+Clinical+Trials+.pdf)
+#'   [PHUSE White Paper](https://phuse.s3.eu-central-1.amazonaws.com/Deliverables/Safety+Analytics/WP-087.pdf)
 # nolint end
 #' @code
 #' adae3 <- tribble(
@@ -344,6 +344,8 @@ derive_var_trtemfl <- function(dataset,
                                intensity = NULL,
                                group_var = NULL,
                                subject_keys = get_admiral_option("subject_keys")) {
+  # keep the input to restore its metadata at the end
+  dataset_orig <- dataset
   # Convert inputs to symbols
   new_var <- assert_symbol(enexpr(new_var))
   start_date <- assert_symbol(enexpr(start_date))
@@ -392,7 +394,7 @@ derive_var_trtemfl <- function(dataset,
 
   # Assert required variables
   required_vars <-
-    expr_c(
+    c(
       start_date,
       end_date,
       trt_start_date,
@@ -449,7 +451,7 @@ derive_var_trtemfl <- function(dataset,
     dataset <- dataset %>%
       derive_vars_merged(
         dataset_add = dataset,
-        by_vars = expr_c(subject_keys, group_var),
+        by_vars = c(subject_keys, group_var),
         order = exprs(!!start_date),
         new_vars = exprs(!!new_ae_cond := "N"),
         filter_add = !!start_date < !!trt_start_date,
@@ -480,11 +482,12 @@ derive_var_trtemfl <- function(dataset,
         mutate(
           !!prev_intensity := lag(!!intensity),
           !!worsen_date :=
-            case_when(
+            if_else(
               !is.na(!!start_date) & !is.na(!!trt_start_date) & !is.na(!!prev_intensity) &
                 !!start_date >= !!trt_start_date &
-                (!!intensity > !!prev_intensity) ~ !!start_date,
-              TRUE ~ NA
+                (!!intensity > !!prev_intensity),
+              !!start_date,
+              NA
             )
         ) %>%
         fill(!!worsen_date, .direction = "down") %>%
@@ -509,4 +512,5 @@ derive_var_trtemfl <- function(dataset,
     ) %>%
     # Remove temporary variable
     remove_tmp_vars()
+  new_admiral_df(dataset, metadata_from = dataset_orig)
 }

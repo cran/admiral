@@ -96,7 +96,7 @@
 #'
 #' @info The following examples use the datasets below. `adsl` is the subject-
 #' level dataset onto which the flag is merged. `cm` contains concomitant
-#' medication records and `pr` contains procedure records — both are used as
+#' medication records and `pr` contains procedure records - both are used as
 #' sources in the examples.
 #'
 #' @code
@@ -142,7 +142,7 @@
 #'   a procedure record is flagged
 #'
 #' With the default `false_value = NA_character_` and `missing_value =
-#' NA_character_`, both subjects `"4"` and `"5"` receive `NA` — but for
+#' NA_character_`, both subjects `"4"` and `"5"` receive `NA` - but for
 #' different reasons: subject `"5"` is present in `cm` but has no anti-cancer
 #' record (`false_value`), while subject `"4"` is absent from all sources
 #' (`missing_value`). See the next section to learn how to distinguish these
@@ -355,7 +355,8 @@ derive_var_merged_ef_msrc <- function(dataset,
     true_value = true_value,
     false_value = false_value,
     missing_value = missing_value
-  )
+  ) %>%
+    new_admiral_df(metadata_from = dataset)
 }
 
 #' Create a `flag_event` Object
@@ -374,6 +375,8 @@ derive_var_merged_ef_msrc <- function(dataset,
 #'   The condition is evaluated at the dataset referenced by `dataset_name`. For
 #'   all by groups where it evaluates as `TRUE` at least once the new variable
 #'   is set to the true value (`true_value`).
+#'
+#'   `r roxygen_float_comparison()`
 #'
 #' @permitted [condition]
 #'

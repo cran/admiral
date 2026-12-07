@@ -419,6 +419,92 @@ input vector is missing.</p>
 <code>derive_summary_records()</code>.</p>
 <p>For handling of <code>NA</code>s in sorting variables see <a href="generic.html#sort_order">Sort Order</a>.</p>
 </div>
+<div id="float" class="section level1">
+<h1>Floating Point Comparisons</h1>
+<p>Computers store numeric values as floating point numbers, which
+cannot represent most decimal numbers exactly. Therefore, the result of
+a calculation may differ slightly from the mathematically correct value,
+even if the printed value looks correct.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>pchg <span class="ot">&lt;-</span> (<span class="fl">0.9</span> <span class="sc">-</span> <span class="dv">9</span>) <span class="sc">/</span> <span class="dv">9</span> <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>pchg</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] -90</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>pchg <span class="sc">==</span> <span class="sc">-</span><span class="dv">90</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; [1] FALSE</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">sprintf</span>(<span class="st">&quot;%.20f&quot;</span>, pchg)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;-89.99999999999998578915&quot;</span></span></code></pre></div>
+<p>This is important to keep in mind when a condition compares a
+<em>derived</em> numeric variable (e.g., <code>CHG</code>,
+<code>PCHG</code>, ratios, or unit conversions) to a fixed value. Values
+which are mathematically exactly on the boundary may be flagged
+incorrectly. Many <code>{admiral}</code> functions accept conditions,
+e.g., <code>derive_vars_crit_flag()</code>,
+<code>derive_vars_cat()</code>, or any function with a
+<code>filter_add</code> argument, and are thus affected.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>adbds <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>PARAMCD, <span class="sc">~</span>AVAL, <span class="sc">~</span>BASE,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="st">&quot;1&quot;</span>,      <span class="st">&quot;ABC&quot;</span>,      <span class="fl">8.3</span>,  <span class="fl">18.0</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="st">&quot;2&quot;</span>,      <span class="st">&quot;ABC&quot;</span>,      <span class="fl">0.9</span>,   <span class="fl">9.0</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="st">&quot;3&quot;</span>,      <span class="st">&quot;ABC&quot;</span>,      <span class="fl">0.3</span>,  <span class="fl">18.0</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="fu">derive_var_chg</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="fu">derive_var_pchg</span>()</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>adbds <span class="sc">%&gt;%</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="fu">derive_vars_crit_flag</span>(</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>    <span class="at">condition =</span> PCHG <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">90</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>    <span class="at">description =</span> <span class="st">&quot;Reduction &gt;= 90% from baseline&quot;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>    <span class="at">values_yn =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  )</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 8</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt;   USUBJID PARAMCD  AVAL  BASE   CHG  PCHG CRIT1FL CRIT1                         </span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;   &lt;chr&gt;                         </span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; 1 1       ABC       8.3    18  -9.7 -53.9 N       Reduction &gt;= 90% from baseline</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; 2 2       ABC       0.9     9  -8.1 -90   N       Reduction &gt;= 90% from baseline</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; 3 3       ABC       0.3    18 -17.7 -98.3 Y       Reduction &gt;= 90% from baseline</span></span></code></pre></div>
+<p>In the example above, the second subject is not flagged although
+their percent change from baseline appears to be -90, due to issues with
+floating point comparisons.</p>
+<p>To avoid this, one of the following approaches can be used:</p>
+<ul>
+<li>Round the derived variable to a reasonable number of significant
+digits before comparing it, e.g., by using <code>signif()</code>.
+<code>{admiral}</code> uses this approach internally, e.g., in
+<code>derive_var_anrind()</code>, where the number of significant digits
+can be specified by the <code>signif_digits</code> admiral option (see
+<code>set_admiral_options()</code>).</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>adbds <span class="sc">%&gt;%</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="fu">derive_vars_crit_flag</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>    <span class="at">condition =</span> <span class="fu">signif</span>(PCHG, <span class="fu">get_admiral_option</span>(<span class="st">&quot;signif_digits&quot;</span>)) <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">90</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>    <span class="at">description =</span> <span class="st">&quot;Reduction &gt;= 90% from baseline&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>    <span class="at">values_yn =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  )</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 8</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;   USUBJID PARAMCD  AVAL  BASE   CHG  PCHG CRIT1FL CRIT1                         </span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;   &lt;chr&gt;                         </span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 1 1       ABC       8.3    18  -9.7 -53.9 N       Reduction &gt;= 90% from baseline</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; 2 2       ABC       0.9     9  -8.1 -90   Y       Reduction &gt;= 90% from baseline</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 3 3       ABC       0.3    18 -17.7 -98.3 Y       Reduction &gt;= 90% from baseline</span></span></code></pre></div>
+<ul>
+<li>Use a tolerance-based comparison with
+<code>dplyr::near()</code>.</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>adbds <span class="sc">%&gt;%</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="fu">derive_vars_crit_flag</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>    <span class="at">condition =</span> PCHG <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">90</span> <span class="sc">|</span> <span class="fu">near</span>(PCHG, <span class="sc">-</span><span class="dv">90</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>    <span class="at">description =</span> <span class="st">&quot;Reduction &gt;= 90% from baseline&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>    <span class="at">values_yn =</span> <span class="cn">TRUE</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  )</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 8</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt;   USUBJID PARAMCD  AVAL  BASE   CHG  PCHG CRIT1FL CRIT1                         </span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;   &lt;chr&gt;                         </span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 1 1       ABC       8.3    18  -9.7 -53.9 N       Reduction &gt;= 90% from baseline</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 2 2       ABC       0.9     9  -8.1 -90   Y       Reduction &gt;= 90% from baseline</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 3 3       ABC       0.3    18 -17.7 -98.3 Y       Reduction &gt;= 90% from baseline</span></span></code></pre></div>
+</div>
 <div id="exprs" class="section level1">
 <h1>Expressions in Scripts</h1>
 <div id="quoting-and-unquoting-introducing-expr-exprs-and" class="section level2">
@@ -432,18 +518,18 @@ expression is not evaluated - rather, it is passed on to the derivation
 function which evaluates it in its own environment. <code>exprs()</code>
 is the plural version of <code>expr()</code>, so it accepts multiple
 comma-separated items and returns a list of expressions.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">library</span>(rlang)</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>adae <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">USUBJID =</span> <span class="st">&quot;XXX-1&quot;</span>, <span class="at">AEDECOD =</span> <span class="st">&quot;HEADACHE&quot;</span>)</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co"># Return the adae object</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>adae</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   USUBJID  AEDECOD</span></span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 1   XXX-1 HEADACHE</span></span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co"># Return an expression</span></span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="fu">expr</span>(adae)</span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; adae</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">library</span>(rlang)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>adae <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">USUBJID =</span> <span class="st">&quot;XXX-1&quot;</span>, <span class="at">AEDECOD =</span> <span class="st">&quot;HEADACHE&quot;</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co"># Return the adae object</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>adae</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;   USUBJID  AEDECOD</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; 1   XXX-1 HEADACHE</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co"># Return an expression</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="fu">expr</span>(adae)</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; adae</span></span></code></pre></div>
 <p>When used within the contest of an <code>{admiral}</code> derivation
 function, <code>expr()</code> and <code>exprs()</code> allow the
 function to evaluate the expressions in the context of the input
@@ -464,19 +550,19 @@ they please. In the same vein, the user is able to create any new
 variables they wish after the merge using the <code>new_vars</code>
 argument, to which they pass a list of expressions containing “standard”
 R code.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">derive_vars_merged</span>(</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  adsl,</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> ex,</span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">filter_add =</span> <span class="sc">!</span><span class="fu">is.na</span>(EXENDTM),</span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID),</span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">new_vars =</span> <span class="fu">exprs</span>(</span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>    <span class="at">TRTEDTM =</span> EXENDTM,</span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>    <span class="at">TRTETMF =</span> EXENTMF,</span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>    <span class="at">COMPTRT =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(EXENDTM), <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;N&quot;</span>)</span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  ),</span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="at">order =</span> <span class="fu">exprs</span>(EXENDTM),</span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  <span class="at">mode =</span> <span class="st">&quot;last&quot;</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">derive_vars_merged</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  adsl,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> ex,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">filter_add =</span> <span class="sc">!</span><span class="fu">is.na</span>(EXENDTM),</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID),</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="at">new_vars =</span> <span class="fu">exprs</span>(</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="at">TRTEDTM =</span> EXENDTM,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    <span class="at">TRTETMF =</span> EXENTMF,</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>    <span class="at">COMPTRT =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(EXENDTM), <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;N&quot;</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  ),</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>  <span class="at">order =</span> <span class="fu">exprs</span>(EXENDTM),</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>  <span class="at">mode =</span> <span class="st">&quot;last&quot;</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>)</span></code></pre></div>
 </div>
 <div id="unquoting" class="section level3">
 <h3>Bang-Bang (<code>!!</code>) and Bang-Bang-Bang
@@ -485,12 +571,12 @@ R code.</p>
 pre-existing expressions. However, it’s not immediately clear how to
 achieve this because expressions inherently pause evaluation of your
 code before it’s executed:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">expr</span>(<span class="dv">2</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">expr</span>(<span class="dv">3</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">expr</span>(a <span class="sc">+</span> b)</span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; a + b</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co"># NOT 2 + 3</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">expr</span>(<span class="dv">2</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">expr</span>(<span class="dv">3</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="fu">expr</span>(a <span class="sc">+</span> b)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; a + b</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co"># NOT 2 + 3</span></span></code></pre></div>
 <p>This is where <code>!!</code> (bang-bang) comes in: provided again by
 the <code>{rlang}</code> package, it allows you to inject the contents
 of an expression into another expression, meaning that by using
@@ -498,49 +584,49 @@ of an expression into another expression, meaning that by using
 evaluates it. By using <code>!!</code> you are
 <strong>unquoting</strong> an expression, i.e. evaluating it before you
 pass it onwards.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">expr</span>(<span class="sc">!!</span>a <span class="sc">+</span> <span class="sc">!!</span>b)</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; 2 + 3</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">expr</span>(<span class="sc">!!</span>a <span class="sc">+</span> <span class="sc">!!</span>b)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; 2 + 3</span></span></code></pre></div>
 <p>You can see an example of where <code>!!</code> comes in handy within
 <code>{admiral}</code> code in <a href="#pitfall1">Common Pitfall 1</a>,
 where the contents of an expression is unquoted so that it can be passed
 to <code>derive_vars_merged()</code>.</p>
 <p><code>!!!</code> (bang-bang-bang) is the plural version of
 <code>!!</code> and can be used to unquote a list of expressions:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">exprs</span>(<span class="sc">!!!</span><span class="fu">list</span>(a, b))</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">exprs</span>(<span class="sc">!!!</span><span class="fu">list</span>(a, b))</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span></code></pre></div>
 <p>Within <code>{admiral}</code>, this operator can be useful if we need
 to unquote a list of variables (stored as expressions) to use them
 inside of an <code>{admiral}</code> or even <code>{dplyr}</code> call.
 One example is the <code>{admiral}</code> subject keys:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; STUDYID</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; USUBJID</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; STUDYID</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; USUBJID</span></span></code></pre></div>
 <p>If we want to use the subject keys stored within this
 <code>{admiral}</code> option to subset a dataset, we need to use
 <code>!!!</code> to unquote this list. Let’s construct a dummy example
 to illustrate the point:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>adcm <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">STUDYID =</span> <span class="st">&quot;XXX&quot;</span>, <span class="at">USUBJID =</span> <span class="st">&quot;XXX-1&quot;</span>, <span class="at">CMTRT =</span> <span class="st">&quot;ASPIRIN&quot;</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>adcm</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;   STUDYID USUBJID   CMTRT</span></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 1     XXX   XXX-1 ASPIRIN</span></span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co"># This doesn&#39;t work as we are not unquoting the subject keys</span></span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>adcm <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>))</span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; Error in `select()`:</span></span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; ! Can&#39;t select columns with `get_admiral_option(&quot;subject_keys&quot;)`.</span></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; ✖ `get_admiral_option(&quot;subject_keys&quot;)` must be numeric or character, not a list.</span></span>
-<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a></span>
-<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co"># This works because we are unquoting the subject keys</span></span>
-<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>adcm <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">!!!</span><span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>))</span>
-<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt;   STUDYID USUBJID</span></span>
-<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; 1     XXX   XXX-1</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>adcm <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">STUDYID =</span> <span class="st">&quot;XXX&quot;</span>, <span class="at">USUBJID =</span> <span class="st">&quot;XXX-1&quot;</span>, <span class="at">CMTRT =</span> <span class="st">&quot;ASPIRIN&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>adcm</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt;   STUDYID USUBJID   CMTRT</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; 1     XXX   XXX-1 ASPIRIN</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co"># This doesn&#39;t work as we are not unquoting the subject keys</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>adcm <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>))</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; Error in `select()`:</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt; ! Can&#39;t select columns with `get_admiral_option(&quot;subject_keys&quot;)`.</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt; ✖ `get_admiral_option(&quot;subject_keys&quot;)` must be numeric or character, not a list.</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co"># This works because we are unquoting the subject keys</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>adcm <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">!!!</span><span class="fu">get_admiral_option</span>(<span class="st">&quot;subject_keys&quot;</span>))</span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt;   STUDYID USUBJID</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt; 1     XXX   XXX-1</span></span></code></pre></div>
 <p>You can see another example of <code>!!!</code> in action in <a href="https://github.com/pharmaverse/admiral/blob/c5dd8fb196c2cd3f27a6b02ec88fa1abd6b24d60/inst/templates/ad_adex.R#L162">this
 line</a> of the <code>{admiral}</code> <code>ADEX</code> template
 script, where it is used to dynamically control the by variables passed
@@ -562,23 +648,23 @@ the concept of unquoting.</p>
 misunderstandings about their functionality. Let’s set up some dummy
 data to explore common issues that new (or experienced!) programmers may
 encounter when dealing with expressions.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">library</span>(dplyr, <span class="at">warn.conflicts =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">library</span>(admiral)</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>vs <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>VSTESTCD, <span class="sc">~</span>VISIT, <span class="sc">~</span>VSSTRESN, <span class="sc">~</span>VSSTRESU, <span class="sc">~</span>VSDTC,</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="st">&quot;WEIGHT&quot;</span>, <span class="st">&quot;SCREENING&quot;</span>, <span class="fl">82.1</span>, <span class="st">&quot;kg&quot;</span>, <span class="st">&quot;2013-08-29&quot;</span>,</span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="st">&quot;WEIGHT&quot;</span>, <span class="st">&quot;WEEK 2&quot;</span>, <span class="fl">81.19</span>, <span class="st">&quot;kg&quot;</span>, <span class="st">&quot;2013-09-15&quot;</span>,</span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="st">&quot;WEIGHT&quot;</span>, <span class="st">&quot;WEEK 4&quot;</span>, <span class="fl">82.56</span>, <span class="st">&quot;kg&quot;</span>, <span class="st">&quot;2013-09-24&quot;</span>,</span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="st">&quot;01-1302&quot;</span>, <span class="st">&quot;BMI&quot;</span>, <span class="st">&quot;SCREENING&quot;</span>, <span class="fl">20.1</span>, <span class="st">&quot;kg/m2&quot;</span>, <span class="st">&quot;2013-08-29&quot;</span>,</span>
-<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="st">&quot;01-1302&quot;</span>, <span class="st">&quot;BMI&quot;</span>, <span class="st">&quot;WEEK 2&quot;</span>, <span class="fl">20.2</span>, <span class="st">&quot;kg/m2&quot;</span>, <span class="st">&quot;2013-09-15&quot;</span>,</span>
-<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="st">&quot;01-1302&quot;</span>, <span class="st">&quot;BMI&quot;</span>, <span class="st">&quot;WEEK 4&quot;</span>, <span class="fl">19.9</span>, <span class="st">&quot;kg/m2&quot;</span>, <span class="st">&quot;2013-09-24&quot;</span></span>
-<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>)</span>
-<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a></span>
-<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>dm <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>AGE,</span>
-<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="dv">18</span></span>
-<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">library</span>(dplyr, <span class="at">warn.conflicts =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">library</span>(admiral)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>vs <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>VSTESTCD, <span class="sc">~</span>VISIT, <span class="sc">~</span>VSSTRESN, <span class="sc">~</span>VSSTRESU, <span class="sc">~</span>VSDTC,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="st">&quot;WEIGHT&quot;</span>, <span class="st">&quot;SCREENING&quot;</span>, <span class="fl">82.1</span>, <span class="st">&quot;kg&quot;</span>, <span class="st">&quot;2013-08-29&quot;</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="st">&quot;WEIGHT&quot;</span>, <span class="st">&quot;WEEK 2&quot;</span>, <span class="fl">81.19</span>, <span class="st">&quot;kg&quot;</span>, <span class="st">&quot;2013-09-15&quot;</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="st">&quot;WEIGHT&quot;</span>, <span class="st">&quot;WEEK 4&quot;</span>, <span class="fl">82.56</span>, <span class="st">&quot;kg&quot;</span>, <span class="st">&quot;2013-09-24&quot;</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  <span class="st">&quot;01-1302&quot;</span>, <span class="st">&quot;BMI&quot;</span>, <span class="st">&quot;SCREENING&quot;</span>, <span class="fl">20.1</span>, <span class="st">&quot;kg/m2&quot;</span>, <span class="st">&quot;2013-08-29&quot;</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="st">&quot;01-1302&quot;</span>, <span class="st">&quot;BMI&quot;</span>, <span class="st">&quot;WEEK 2&quot;</span>, <span class="fl">20.2</span>, <span class="st">&quot;kg/m2&quot;</span>, <span class="st">&quot;2013-09-15&quot;</span>,</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  <span class="st">&quot;01-1302&quot;</span>, <span class="st">&quot;BMI&quot;</span>, <span class="st">&quot;WEEK 4&quot;</span>, <span class="fl">19.9</span>, <span class="st">&quot;kg/m2&quot;</span>, <span class="st">&quot;2013-09-24&quot;</span></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>)</span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>dm <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>AGE,</span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>  <span class="st">&quot;01-1301&quot;</span>, <span class="dv">18</span></span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a>)</span></code></pre></div>
 <div id="pitfall1" class="section level3">
 <h3>1. Mistakenly passing something that isn’t an expression to an
 argument</h3>
@@ -587,29 +673,30 @@ to mistakenly pass the wrong input to an argument that expects an
 expression. For example, the code below fails because
 <code>my_expression</code> is not an expression - it is the name of an
 object in the global environment containing an expression.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>my_expression <span class="ot">&lt;-</span> <span class="fu">expr</span>(VSTESTCD <span class="sc">==</span> <span class="st">&quot;WEIGHT&quot;</span> <span class="sc">&amp;</span> VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING&quot;</span>)</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">derive_vars_merged</span>(</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  dm,</span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">dataset_add =</span> <span class="fu">select</span>(vs, USUBJID, VSTESTCD, VISIT),</span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>  <span class="at">filter_add =</span> my_expression</span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>)</span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; Error in `derive_vars_merged()`:</span></span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; ! Argument `filter_add` must be a filter condition, but is a symbol</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>my_expression <span class="ot">&lt;-</span> <span class="fu">expr</span>(VSTESTCD <span class="sc">==</span> <span class="st">&quot;WEIGHT&quot;</span> <span class="sc">&amp;</span> VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">derive_vars_merged</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  dm,</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>  <span class="at">dataset_add =</span> <span class="fu">select</span>(vs, USUBJID, VSTESTCD, VISIT),</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>  <span class="at">filter_add =</span> my_expression</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; Error in `derive_vars_merged()`:</span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="co">#&gt; ! Argument `filter_add` must be a filter condition, but is a symbol</span></span></code></pre></div>
 <p>To fix this code, we need to <a href="#unquoting">unquote</a>
 <code>my_expression</code> so that the expression that it is holding is
 passed correctly to <code>derive_vars_merged()</code>:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">derive_vars_merged</span>(</span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  dm,</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> <span class="fu">select</span>(vs, USUBJID, VSTESTCD, VISIT),</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="at">filter_add =</span> <span class="sc">!!</span>my_expression</span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>)</span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt;   USUBJID   AGE VSTESTCD VISIT    </span></span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;    </span></span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 1 01-1301    18 WEIGHT   SCREENING</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">derive_vars_merged</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  dm,</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">dataset_add =</span> <span class="fu">select</span>(vs, USUBJID, VSTESTCD, VISIT),</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="at">filter_add =</span> <span class="sc">!!</span>my_expression</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>)</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 4</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;   USUBJID   AGE VSTESTCD VISIT    </span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;    </span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt; 1 01-1301    18 WEIGHT   SCREENING</span></span></code></pre></div>
 </div>
 <div id="forgetting-that-expressions-must-be-evaluable-in-the-dataset" class="section level3">
 <h3>2. Forgetting that expressions must be evaluable in the dataset</h3>
@@ -619,29 +706,30 @@ within the dataset of interest. This may seem trivial, but it is a
 common pitfall because expressions delay evaluation of code and so can
 delay the identification of issues. For instance, consider this
 example:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>filter_vs_and_merge <span class="ot">&lt;-</span> <span class="cf">function</span>(my_expression) {</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="fu">derive_vars_merged</span>(</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>    dm,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>    <span class="at">dataset_add =</span> <span class="fu">select</span>(vs, USUBJID, VSTESTCD, VISIT),</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>    <span class="at">filter_add =</span> <span class="sc">!!</span>my_expression</span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  )</span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>}</span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co"># This works</span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="fu">filter_vs_and_merge</span>(<span class="fu">expr</span>(VSTESTCD <span class="sc">==</span> <span class="st">&quot;WEIGHT&quot;</span> <span class="sc">&amp;</span> VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING&quot;</span>))</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt;   USUBJID   AGE VSTESTCD VISIT    </span></span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;    </span></span>
-<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt; 1 01-1301    18 WEIGHT   SCREENING</span></span>
-<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a></span>
-<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co"># This fails</span></span>
-<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="fu">filter_vs_and_merge</span>(<span class="fu">expr</span>(VSTESTCD <span class="sc">==</span> <span class="st">&quot;WEIGHT&quot;</span> <span class="sc">&amp;</span> VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING&quot;</span> <span class="sc">&amp;</span> VSTPT <span class="sc">==</span> <span class="st">&quot;PREDOSE&quot;</span>))</span>
-<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; Error in `filter()`:</span></span>
-<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt; ℹ In argument: `VSTESTCD == &quot;WEIGHT&quot; &amp; VISIT == &quot;SCREENING&quot; &amp; VSTPT ==</span></span>
-<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt;   &quot;PREDOSE&quot;`.</span></span>
-<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a><span class="co">#&gt; Caused by error:</span></span>
-<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a><span class="co">#&gt; ! object &#39;VSTPT&#39; not found</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>filter_vs_and_merge <span class="ot">&lt;-</span> <span class="cf">function</span>(my_expression) {</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">derive_vars_merged</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>    dm,</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>    <span class="at">dataset_add =</span> <span class="fu">select</span>(vs, USUBJID, VSTESTCD, VISIT),</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>    <span class="at">filter_add =</span> <span class="sc">!!</span>my_expression</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>  )</span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>}</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a><span class="co"># This works</span></span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="fu">filter_vs_and_merge</span>(<span class="fu">expr</span>(VSTESTCD <span class="sc">==</span> <span class="st">&quot;WEIGHT&quot;</span> <span class="sc">&amp;</span> VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING&quot;</span>))</span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 4</span></span>
+<span id="cb21-14"><a href="#cb21-14" tabindex="-1"></a><span class="co">#&gt;   USUBJID   AGE VSTESTCD VISIT    </span></span>
+<span id="cb21-15"><a href="#cb21-15" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;    </span></span>
+<span id="cb21-16"><a href="#cb21-16" tabindex="-1"></a><span class="co">#&gt; 1 01-1301    18 WEIGHT   SCREENING</span></span>
+<span id="cb21-17"><a href="#cb21-17" tabindex="-1"></a></span>
+<span id="cb21-18"><a href="#cb21-18" tabindex="-1"></a><span class="co"># This fails</span></span>
+<span id="cb21-19"><a href="#cb21-19" tabindex="-1"></a><span class="fu">filter_vs_and_merge</span>(<span class="fu">expr</span>(VSTESTCD <span class="sc">==</span> <span class="st">&quot;WEIGHT&quot;</span> <span class="sc">&amp;</span> VISIT <span class="sc">==</span> <span class="st">&quot;SCREENING&quot;</span> <span class="sc">&amp;</span> VSTPT <span class="sc">==</span> <span class="st">&quot;PREDOSE&quot;</span>))</span>
+<span id="cb21-20"><a href="#cb21-20" tabindex="-1"></a><span class="co">#&gt; Error in `filter()`:</span></span>
+<span id="cb21-21"><a href="#cb21-21" tabindex="-1"></a><span class="co">#&gt; ℹ In argument: `VSTESTCD == &quot;WEIGHT&quot; &amp; VISIT == &quot;SCREENING&quot; &amp; VSTPT ==</span></span>
+<span id="cb21-22"><a href="#cb21-22" tabindex="-1"></a><span class="co">#&gt;   &quot;PREDOSE&quot;`.</span></span>
+<span id="cb21-23"><a href="#cb21-23" tabindex="-1"></a><span class="co">#&gt; Caused by error:</span></span>
+<span id="cb21-24"><a href="#cb21-24" tabindex="-1"></a><span class="co">#&gt; ! object &#39;VSTPT&#39; not found</span></span></code></pre></div>
 <p>The second call fails because hidden within the expression is a
 mention of <code>VSTPT</code>, which was dropped from <code>vs</code> in
 <code>filter_vs_and_merge()</code>.</p>

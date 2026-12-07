@@ -98,6 +98,8 @@ functions which should not apply to all observations but only from a
 certain observation before the current observation up to the current
 observation. For examples see the "Examples" section below.
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -113,6 +115,8 @@ observations are considered, i.e., the observation is not flagged.
 This parameter should be specified if \code{filter_join} contains summary
 functions which should not apply to all observations but only up to the
 confirmation assessment. For examples see the "Examples" section below.
+
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
 
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
@@ -159,6 +163,8 @@ Variables created by the \code{order} argument can be used in the condition.
 The condition can include summary functions. The additional dataset is
 grouped by the by variables (\code{by_vars}).
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -174,6 +180,8 @@ observation. For example in the oncology setting when using this function
 for confirmed best overall response,  \code{filter_join = AVALC == "CR" & all(AVALC.join \%in\% c("CR", "NE")) & count_vals(var = AVALC.join, val = "NE") <= 1} selects observations with response "CR" and for all
 observations up to the confirmation observation the response is "CR" or
 "NE" and there is at most one "NE".
+
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
 
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
@@ -349,6 +357,7 @@ filter_joined(
   join_type = "all",
   filter_join = ADURN > 30 & ACOVFL.join == "Y" & ADY.join <= ADY + 7
 )
+#> # An admiral dataset
 #> # A tibble: 2 × 4
 #>   USUBJID   ADY ACOVFL ADURN
 #>   <chr>   <dbl> <chr>  <dbl>
@@ -383,6 +392,7 @@ filter_joined(
   order = exprs(AVISITN),
   filter_join = AVALC == "Y" & AVALC.join == "Y"
 )
+#> # An admiral dataset
 #> # A tibble: 1 × 3
 #>   USUBJID AVISITN AVALC
 #>   <chr>     <dbl> <chr>
@@ -421,6 +431,7 @@ To select \code{"0"} where all results from the first \code{"++"} before the
   first_cond_lower = val.join == "++",
   filter_join = val == "0" & all(val.join \%in\% c("+", "++"))
 )
+#> # An admiral dataset
 #> # A tibble: 1 × 3
 #>   subj    day val  
 #>   <chr> <dbl> <chr>
@@ -440,6 +451,7 @@ up to the first \code{"++"} after the \code{"0"} are \code{"+"} or \code{"++"} t
   first_cond_upper = val.join == "++",
   filter_join = val == "0" & all(val.join \%in\% c("+", "++"))
 )
+#> # An admiral dataset
 #> # A tibble: 1 × 3
 #>   subj    day val  
 #>   <chr> <dbl> <chr>
@@ -489,6 +501,7 @@ filter_joined(
   filter_join = AVALC == "CR" & all(AVALC.join \%in\% c("CR", "NE")) &
     count_vals(var = AVALC.join, val = "NE") <= 1
 )
+#> # An admiral dataset
 #> # A tibble: 1 × 3
 #>   USUBJID AVISITN AVALC
 #>   <chr>     <dbl> <chr>
@@ -547,6 +560,7 @@ filter_joined(
         count_vals(var = AVALC.join, val = "CR") == 0
     )
 )
+#> # An admiral dataset
 #> # A tibble: 1 × 3
 #>   USUBJID   ADY AVALC
 #>   <chr>   <dbl> <chr>
@@ -584,6 +598,7 @@ filter_joined(
   filter_join = CRIT1FL == "Y" & CRIT1FL.join == "Y" &
     (tmp_obs_nr + 1 == tmp_obs_nr.join | tmp_obs_nr == max(tmp_obs_nr.join))
 )
+#> # An admiral dataset
 #> # A tibble: 2 × 3
 #>   USUBJID AVISITN CRIT1FL
 #>   <chr>     <dbl> <chr>  

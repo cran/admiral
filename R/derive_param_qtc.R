@@ -181,7 +181,8 @@ derive_param_qtc <- function(dataset,
       )
       cnd_muffle(cnd)
     }
-  )
+  ) %>%
+    new_admiral_df(metadata_from = dataset)
 }
 
 #' Get Default Parameter Code for Corrected QT

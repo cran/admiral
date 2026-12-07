@@ -25,7 +25,7 @@
 #'    v6.0](https://dctd.cancer.gov/research/ctep-trials/for-sites/adverse-events#ctep-ctcae)
 #' - `atoxgr_criteria_daids` implements
 #'    [Division of AIDS (DAIDS) Table for Grading the Severity of Adult and Pediatric Adverse
-#'    Events](https://rsc.niaid.nih.gov/sites/default/files/daidsgradingcorrectedv21.pdf)
+#'    Events](https://www.academia.edu/96174694/DAIDS_Adverse_Event_Grading_Tables
 #'
 #' The metadata should have the following variables:
 #'
@@ -167,11 +167,15 @@ derive_var_atoxgr_dir <- function(dataset,
       )
     }
 
-    deprecate_inform(
+    deprecate_warn(
       when = "1.4.0",
-      what = "derive_var_atoxgr_dir(abnormal_indicator = )",
+      what = "derive_var_atoxgr_dir()",
       details = c(
-        x = "This message will turn into a warning at the beginning of 2027.",
+        i = paste0(
+          "The `abnormal_indicator` argument is deprecated. ",
+          "Please use `low_indicator` or `high_indicator` instead."
+        ),
+        x = "This message will turn into an error at the beginning of 2028.",
         i = paste0(
           "See admiral's deprecation guidance: ",
           "https://pharmaverse.github.io/admiraldev/dev/articles/",
@@ -270,7 +274,7 @@ derive_var_atoxgr_dir <- function(dataset,
       # subset using FILTER if its not empty
       if (!is.na(meta_this_filter_uniq$FILTER[j])) {
         meta_this_filter <- meta_this_term %>%
-          filter(FILTER == meta_this_term$FILTER[j])
+          filter(FILTER == meta_this_filter_uniq$FILTER[j])
 
         # filter lab data using FILTER from metadata
         grade_this_filter <- grade_this_term %>%
@@ -337,16 +341,26 @@ derive_var_atoxgr_dir <- function(dataset,
         }
       }
       # remove lab data just graded from data still to be graded for the specified TERM
-      grade_this_term <- grade_this_term %>%
-        filter(!(eval(parse(text = meta_this_filter_unit$FILTER))))
+      # records where FILTER evaluates to NA were not graded, so filter_out() keeps
+      # them and they remain eligible for grading by a subsequent FILTER for this TERM
+      if (!is.na(meta_this_filter_uniq$FILTER[j])) {
+        grade_this_term <- grade_this_term %>%
+          filter_out(eval(parse(text = meta_this_filter_uniq$FILTER[j])))
+      } else {
+        grade_this_term <- grade_this_term %>%
+          filter(FALSE)
+      }
     }
+
+    # add lab data not covered by any FILTER for this TERM, it cannot be graded
+    out_data <- bind_rows(out_data, grade_this_term)
 
     # remove lab data with TERM just graded from data still to be graded
     to_be_graded <- to_be_graded %>%
       filter(!!tox_description_var != list_of_terms$TERM[i])
   }
 
-  out_data
+  new_admiral_df(out_data, metadata_from = dataset)
 }
 
 
@@ -440,5 +454,6 @@ derive_var_atoxgr <- function(dataset,
       (ATOXGRL == "0" | is.na(!!lotox_description_var)) & ATOXGRH == "0" ~ "0",
       (ATOXGRH == "0" | is.na(!!hitox_description_var)) & ATOXGRL == "0" ~ "0",
       TRUE ~ NA_character_
-    ))
+    )) %>%
+    new_admiral_df(metadata_from = dataset)
 }

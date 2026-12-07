@@ -150,9 +150,14 @@ compute_egfr <- function(creat, creatu = "SI", age, weight, sex, race = NULL, me
     )
   )
 
-  scr <- case_when(
-    tolower(creatu) %in% c("cv", "mg/dl") ~ creat,
-    TRUE ~ creat / 88.42
+  # Recycle a scalar unit before if_else
+  if (length(creatu) == 1L) {
+    creatu <- rep(creatu, length(creat))
+  }
+  scr <- if_else(
+    tolower(creatu) %in% c("cv", "mg/dl"),
+    creat,
+    creat / 88.42
   )
 
   if (method == "MDRD") {
@@ -179,23 +184,11 @@ compute_egfr <- function(creat, creatu = "SI", age, weight, sex, race = NULL, me
       TRUE ~ NA_real_
     )
   } else if (method == "CKD-EPI") {
-    kappa <- case_when(
-      sex == "F" ~ 0.7,
-      sex == "M" ~ 0.9,
-      TRUE ~ NA_real_
-    )
+    kappa <- recode_values(sex, "F" ~ 0.7, "M" ~ 0.9)
 
-    alpha <- case_when(
-      sex == "F" ~ -0.241,
-      sex == "M" ~ -0.302,
-      TRUE ~ NA_real_
-    )
+    alpha <- recode_values(sex, "F" ~ -0.241, "M" ~ -0.302)
 
-    gender_coefficent <- case_when(
-      sex == "F" ~ 1.012,
-      sex == "M" ~ 1,
-      TRUE ~ NA_real_
-    )
+    gender_coefficent <- recode_values(sex, "F" ~ 1.012, "M" ~ 1)
 
     egfr <- 142 * pmin(scr / kappa, 1)^(alpha) *
       pmax(scr / kappa, 1)^(-1.200) *

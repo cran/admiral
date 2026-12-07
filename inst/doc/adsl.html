@@ -961,12 +961,13 @@ below is</p>
 </ul>
 <p>Example function <code>format_eosstt()</code>:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>format_eosstt <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">case_when</span>(</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;COMPLETED&quot;</span>) <span class="sc">~</span> <span class="st">&quot;COMPLETED&quot;</span>,</span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;SCREEN FAILURE&quot;</span>) <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;DISCONTINUED&quot;</span></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  )</span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">recode_values</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    x,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    <span class="st">&quot;COMPLETED&quot;</span> <span class="sc">~</span> <span class="st">&quot;COMPLETED&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    <span class="st">&quot;SCREEN FAILURE&quot;</span> <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>    <span class="at">default =</span> <span class="st">&quot;DISCONTINUED&quot;</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  )</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>}</span></code></pre></div>
 <p>The customized mapping function <code>format_eosstt()</code> can now
 be passed to the main function. For subjects without a disposition event
 the end of study status is set to <code>&quot;ONGOING&quot;</code> by specifying
@@ -2146,18 +2147,19 @@ functions:</p>
 <span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>  )</span>
 <span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a>}</span>
 <span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a>format_region1 <span class="ot">&lt;-</span> <span class="cf">function</span>(var_input) {</span>
-<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a>  <span class="fu">case_when</span>(</span>
-<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a>    var_input <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;CAN&quot;</span>, <span class="st">&quot;USA&quot;</span>) <span class="sc">~</span> <span class="st">&quot;North America&quot;</span>,</span>
-<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">is.na</span>(var_input) <span class="sc">~</span> <span class="st">&quot;Rest of the World&quot;</span>,</span>
-<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;Missing&quot;</span></span>
-<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a>  )</span>
-<span id="cb25-15"><a href="#cb25-15" tabindex="-1"></a>}</span>
-<span id="cb25-16"><a href="#cb25-16" tabindex="-1"></a></span>
-<span id="cb25-17"><a href="#cb25-17" tabindex="-1"></a>adsl <span class="sc">%&gt;%</span></span>
-<span id="cb25-18"><a href="#cb25-18" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb25-19"><a href="#cb25-19" tabindex="-1"></a>    <span class="at">AGEGR1 =</span> <span class="fu">format_agegr1</span>(AAGE),</span>
-<span id="cb25-20"><a href="#cb25-20" tabindex="-1"></a>    <span class="at">REGION1 =</span> <span class="fu">format_region1</span>(COUNTRY)</span>
-<span id="cb25-21"><a href="#cb25-21" tabindex="-1"></a>  )</span></code></pre></div>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a>  <span class="fu">recode_values</span>(</span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a>    var_input,</span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;CAN&quot;</span>, <span class="st">&quot;USA&quot;</span>) <span class="sc">~</span> <span class="st">&quot;North America&quot;</span>,</span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a>    <span class="cn">NA_character_</span> <span class="sc">~</span> <span class="st">&quot;Missing&quot;</span>,</span>
+<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a>    <span class="at">default =</span> <span class="st">&quot;Rest of the World&quot;</span></span>
+<span id="cb25-15"><a href="#cb25-15" tabindex="-1"></a>  )</span>
+<span id="cb25-16"><a href="#cb25-16" tabindex="-1"></a>}</span>
+<span id="cb25-17"><a href="#cb25-17" tabindex="-1"></a></span>
+<span id="cb25-18"><a href="#cb25-18" tabindex="-1"></a>adsl <span class="sc">%&gt;%</span></span>
+<span id="cb25-19"><a href="#cb25-19" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb25-20"><a href="#cb25-20" tabindex="-1"></a>    <span class="at">AGEGR1 =</span> <span class="fu">format_agegr1</span>(AAGE),</span>
+<span id="cb25-21"><a href="#cb25-21" tabindex="-1"></a>    <span class="at">REGION1 =</span> <span class="fu">format_region1</span>(COUNTRY)</span>
+<span id="cb25-22"><a href="#cb25-22" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">

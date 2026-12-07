@@ -268,7 +268,7 @@ create_single_dose_dataset <- function(dataset,
                                        lookup_table = dose_freq_lookup,
                                        lookup_column = CDISC_VALUE,
                                        nominal_time = NULL,
-                                       keep_source_vars = expr_c(
+                                       keep_source_vars = c(
                                          get_admiral_option("subject_keys"), dose_freq,
                                          start_date, start_datetime,
                                          end_date, end_datetime
@@ -280,7 +280,7 @@ create_single_dose_dataset <- function(dataset,
   end_date <- assert_symbol(enexpr(end_date))
   end_datetime <- assert_symbol(enexpr(end_datetime), optional = TRUE)
   nominal_time <- assert_symbol(enexpr(nominal_time), optional = TRUE)
-  assert_data_frame(dataset, required_vars = expr_c(dose_freq, start_date, end_date))
+  assert_data_frame(dataset, required_vars = c(dose_freq, start_date, end_date))
   assert_data_frame(
     lookup_table,
     required_vars = exprs(!!lookup_column, DOSE_WINDOW, DOSE_COUNT, CONVERSION_FACTOR)
@@ -401,6 +401,19 @@ create_single_dose_dataset <- function(dataset,
     by = as.character(dose_freq)
   )
 
+  # Only values used by the data are checked, unused lookup rows are not an issue
+  permitted_windows <- c("MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "YEAR")
+  invalid_windows <- setdiff(unique(data_not_once$DOSE_WINDOW), permitted_windows)
+  if (length(invalid_windows) > 0) {
+    cli_abort(
+      c(
+        "The {.val DOSE_WINDOW} column of {.arg lookup_table} contains unsupported
+         values: {.val {invalid_windows}}.",
+        i = "Permitted values: {.val {permitted_windows}}."
+      )
+    )
+  }
+
   if (any(data_not_once$DOSE_WINDOW %in% c("MINUTE", "HOUR")) &&
     (is.null(start_datetime) || is.null(end_datetime))) {
     cli_abort(
@@ -477,10 +490,10 @@ create_single_dose_dataset <- function(dataset,
     data_not_once <-
       mutate(
         data_not_once,
-        !!end_datetime := case_when(
-          DOSE_WINDOW %in% c("MINUTE", "HOUR") ~ !!start_datetime,
-          DOSE_WINDOW %in% c("DAY", "WEEK", "MONTH", "YEAR") ~
-            ymd_hms(paste0(!!start_date, " ", format(!!end_datetime, format = "%H:%M:%S")))
+        !!end_datetime := if_else(
+          DOSE_WINDOW %in% c("MINUTE", "HOUR"),
+          !!start_datetime,
+          ymd_hms(paste0(!!start_date, " ", format(!!end_datetime, format = "%H:%M:%S")))
         )
       )
   }
@@ -489,5 +502,6 @@ create_single_dose_dataset <- function(dataset,
   # Stitch back together
 
   bind_rows(data_once, data_not_once) %>%
-    select(!!!keep_source_vars)
+    select(!!!keep_source_vars) %>%
+    new_admiral_df()
 }

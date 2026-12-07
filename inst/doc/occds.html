@@ -365,7 +365,12 @@ and Relative Day</a></li>
 Grade</a></li>
 <li><a href="#trtflag">Derive Treatment Emergent Flag</a></li>
 <li><a href="#occflag">Derive Occurrence Flags</a></li>
-<li><a href="#query">Derive Query Variables</a></li>
+<li><a href="#query">Derive Query Variables</a>
+<ul>
+<li><a href="#simple_query">Simple MedDRA Queries and Standardized Drug
+Groupings</a></li>
+<li><a href="#algorithmic_query">Algorithmic MedDRA Queries</a></li>
+</ul></li>
 <li><a href="#adsl_vars">Add ADSL variables</a></li>
 <li><a href="#aseq">Derive Analysis Sequence Number</a></li>
 <li><a href="#attributes">Add Labels and Attributes</a></li>
@@ -587,24 +592,25 @@ used to derive <code>ASTDTM</code> and <code>AENDTM</code> where
 be used to create <code>ASTDY</code> and <code>AENDY</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>adae <span class="ot">&lt;-</span> adae <span class="sc">%&gt;%</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="at">dtc =</span> AESTDTC,</span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AST&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>    <span class="at">dtc =</span> AEENDTC,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AEN&quot;</span>,</span>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="at">min_dates =</span> <span class="fu">exprs</span>(TRTSDT)</span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>    <span class="at">dtc =</span> AEENDTC,</span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AEN&quot;</span>,</span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="at">date_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    <span class="at">max_dates =</span> <span class="fu">exprs</span>(DTHDT, EOSDT)</span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="fu">derive_vars_dtm_to_dt</span>(<span class="fu">exprs</span>(ASTDTM, AENDTM)) <span class="sc">%&gt;%</span></span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  <span class="fu">derive_vars_dy</span>(</span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>    <span class="at">reference_date =</span> TRTSDT,</span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>    <span class="at">source_vars =</span> <span class="fu">exprs</span>(ASTDT, AENDT)</span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  )</span></code></pre></div>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>    <span class="at">date_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>    <span class="at">time_imputation =</span> <span class="st">&quot;last&quot;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>    <span class="at">max_dates =</span> <span class="fu">exprs</span>(DTHDT, EOSDT)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="fu">derive_vars_dtm</span>(</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>    <span class="at">dtc =</span> AESTDTC,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>    <span class="at">new_vars_prefix =</span> <span class="st">&quot;AST&quot;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>    <span class="at">highest_imputation =</span> <span class="st">&quot;M&quot;</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>    <span class="at">min_dates =</span> <span class="fu">exprs</span>(TRTSDT),</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>    <span class="at">max_dates_strict =</span> <span class="fu">exprs</span>(AENDTM)</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  <span class="fu">derive_vars_dtm_to_dt</span>(<span class="fu">exprs</span>(ASTDTM, AENDTM)) <span class="sc">%&gt;%</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>  <span class="fu">derive_vars_dy</span>(</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>    <span class="at">reference_date =</span> TRTSDT,</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>    <span class="at">source_vars =</span> <span class="fu">exprs</span>(ASTDT, AENDT)</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <colgroup>
 <col width="12%" />
@@ -743,6 +749,12 @@ be used to create <code>ASTDY</code> and <code>AENDY</code>.</p>
 </tr>
 </tbody>
 </table>
+<p>Please note that using the <code>max_dates_strict</code> argument in
+the <code>ASTDTM</code> derivation ensures the imputed event start date
+is not after the event end date. See the examples of
+<code>derive_vars_dt()</code> and the example in the “Avoid Imputed
+Dates Before a Particular Date” section of the <a href="imputation.html#avoid-imputed-dates-before-a-particular-date">Date
+and Time Imputation</a> vignette for more details.</p>
 <p>See also <a href="imputation.html">Date and Time Imputation</a>.</p>
 </div>
 <div id="duration" class="section level2">
@@ -910,14 +922,15 @@ added.</p>
 <span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a>)</span>
 <span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a></span>
 <span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="fu">derive_vars_atc</span>(cm, <span class="at">dataset_facm =</span> facm, <span class="at">id_vars =</span> <span class="fu">exprs</span>(FAGRPID))</span>
-<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 9</span></span>
-<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt;   STUDYID USUBJID      CMGRPID CMREFID CMDECOD       ATC1CD ATC2CD ATC3CD ATC4CD</span></span>
-<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;        &lt;chr&gt;   &lt;chr&gt;   &lt;chr&gt;         &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt; </span></span>
-<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt; 1 STUDY01 BP40257-1001 14      1192056 PARACETAMOL   N      N02    N02B   N02BE </span></span>
-<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a><span class="co">#&gt; 2 STUDY01 BP40257-1001 18      2007001 SOLUMEDROL    D      D10    D10A   D10AA </span></span>
-<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt; 3 STUDY01 BP40257-1001 18      2007001 SOLUMEDROL    D      D07    D07A   D07AA </span></span>
-<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a><span class="co">#&gt; 4 STUDY01 BP40257-1001 18      2007001 SOLUMEDROL    H      H02    H02A   H02AB </span></span>
-<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co">#&gt; 5 STUDY01 BP40257-1002 19      2791596 SPIRONOLACTO… C      C03    C03D   C03DA</span></span></code></pre></div>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset (class: OCCDS (inferred))</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 9</span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt;   STUDYID USUBJID      CMGRPID CMREFID CMDECOD       ATC1CD ATC2CD ATC3CD ATC4CD</span></span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;        &lt;chr&gt;   &lt;chr&gt;   &lt;chr&gt;         &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt; </span></span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a><span class="co">#&gt; 1 STUDY01 BP40257-1001 14      1192056 PARACETAMOL   N      N02    N02B   N02BE </span></span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt; 2 STUDY01 BP40257-1001 18      2007001 SOLUMEDROL    D      D10    D10A   D10AA </span></span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a><span class="co">#&gt; 3 STUDY01 BP40257-1001 18      2007001 SOLUMEDROL    D      D07    D07A   D07AA </span></span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co">#&gt; 4 STUDY01 BP40257-1001 18      2007001 SOLUMEDROL    H      H02    H02A   H02AB </span></span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a><span class="co">#&gt; 5 STUDY01 BP40257-1002 19      2791596 SPIRONOLACTO… C      C03    C03D   C03DA</span></span></code></pre></div>
 </div>
 <div id="trtpa" class="section level2">
 <h2>Derive Planned and Actual Treatment</h2>
@@ -931,11 +944,12 @@ could be:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>adae <span class="ot">&lt;-</span> <span class="fu">mutate</span>(adae, <span class="at">TRTP =</span> TRT01P, <span class="at">TRTA =</span> TRT01A)</span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">count</span>(adae, TRTP, TRTA, TRT01P, TRT01A)</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   TRTP                TRTA                TRT01P              TRT01A           n</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;        &lt;int&gt;</span></span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 1 Placebo             Placebo             Placebo             Placebo         10</span></span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 2 Xanomeline Low Dose Xanomeline Low Dose Xanomeline Low Dose Xanomeline …    15</span></span></code></pre></div>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   TRTP                TRTA                TRT01P              TRT01A           n</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;               &lt;chr&gt;        &lt;int&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 1 Placebo             Placebo             Placebo             Placebo         10</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 2 Xanomeline Low Dose Xanomeline Low Dose Xanomeline Low Dose Xanomeline …    15</span></span></code></pre></div>
 <p>For studies with periods see the <a href="visits_periods.html#treatment_bds">“Visit and Period Variables”
 vignette</a>.</p>
 </div>
@@ -1427,57 +1441,60 @@ considered as on-treatment.</p>
 <span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  <span class="at">ref_start_date =</span> TRTSDT,</span>
 <span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="at">ref_end_date =</span> TRTEDT</span>
 <span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>)</span>
-<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 5</span></span>
-<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt;   USUBJID ADT        TRTSDT     TRTEDT     ONTRTFL</span></span>
-<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;date&gt;     &lt;date&gt;     &lt;date&gt;     &lt;chr&gt;  </span></span>
-<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt; 1 P01     2020-02-24 2020-01-01 2020-03-01 Y      </span></span>
-<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; 2 P02     2020-01-01 2020-01-01 2020-03-01 Y      </span></span>
-<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; 3 P03     2019-12-31 2020-01-01 2020-03-01 &lt;NA&gt;</span></span>
-<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a></span>
-<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a>bds2 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>ADT,              <span class="sc">~</span>TRTSDT,           <span class="sc">~</span>TRTEDT,</span>
-<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>  <span class="st">&quot;P01&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2020-07-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-01-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-03-01&quot;</span>),</span>
-<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>  <span class="st">&quot;P02&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2020-04-30&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-01-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-03-01&quot;</span>),</span>
-<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a>  <span class="st">&quot;P03&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2020-03-15&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-01-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-03-01&quot;</span>)</span>
-<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a>)</span>
-<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="fu">derive_var_ontrtfl</span>(</span>
-<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a>  bds2,</span>
-<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a>  <span class="at">start_date =</span> ADT,</span>
-<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a>  <span class="at">ref_start_date =</span> TRTSDT,</span>
-<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a>  <span class="at">ref_end_date =</span> TRTEDT,</span>
-<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a>  <span class="at">ref_end_window =</span> <span class="dv">60</span></span>
-<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a>)</span>
-<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 5</span></span>
-<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt;   USUBJID ADT        TRTSDT     TRTEDT     ONTRTFL</span></span>
-<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;date&gt;     &lt;date&gt;     &lt;date&gt;     &lt;chr&gt;  </span></span>
-<span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a><span class="co">#&gt; 1 P01     2020-07-01 2020-01-01 2020-03-01 &lt;NA&gt;   </span></span>
-<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt; 2 P02     2020-04-30 2020-01-01 2020-03-01 Y      </span></span>
-<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt; 3 P03     2020-03-15 2020-01-01 2020-03-01 Y</span></span>
-<span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a></span>
-<span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a>bds3 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a>  <span class="sc">~</span>ADTM,              <span class="sc">~</span>TRTSDTM,           <span class="sc">~</span>TRTEDTM,           <span class="sc">~</span>TPT,</span>
-<span id="cb13-42"><a href="#cb13-42" tabindex="-1"></a>  <span class="st">&quot;2020-01-02T12:00&quot;</span>, <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-03-01T12:00&quot;</span>, <span class="cn">NA</span>,</span>
-<span id="cb13-43"><a href="#cb13-43" tabindex="-1"></a>  <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-03-01T12:00&quot;</span>, <span class="st">&quot;PRE&quot;</span>,</span>
-<span id="cb13-44"><a href="#cb13-44" tabindex="-1"></a>  <span class="st">&quot;2019-12-31T12:00&quot;</span>, <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-03-01T12:00&quot;</span>, <span class="cn">NA</span></span>
-<span id="cb13-45"><a href="#cb13-45" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-46"><a href="#cb13-46" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb13-47"><a href="#cb13-47" tabindex="-1"></a>    <span class="at">ADTM =</span> <span class="fu">ymd_hm</span>(ADTM),</span>
-<span id="cb13-48"><a href="#cb13-48" tabindex="-1"></a>    <span class="at">TRTSDTM =</span> <span class="fu">ymd_hm</span>(TRTSDTM),</span>
-<span id="cb13-49"><a href="#cb13-49" tabindex="-1"></a>    <span class="at">TRTEDTM =</span> <span class="fu">ymd_hm</span>(TRTEDTM)</span>
-<span id="cb13-50"><a href="#cb13-50" tabindex="-1"></a>  )</span>
-<span id="cb13-51"><a href="#cb13-51" tabindex="-1"></a><span class="fu">derive_var_ontrtfl</span>(</span>
-<span id="cb13-52"><a href="#cb13-52" tabindex="-1"></a>  bds3,</span>
-<span id="cb13-53"><a href="#cb13-53" tabindex="-1"></a>  <span class="at">start_date =</span> ADTM,</span>
-<span id="cb13-54"><a href="#cb13-54" tabindex="-1"></a>  <span class="at">ref_start_date =</span> TRTSDTM,</span>
-<span id="cb13-55"><a href="#cb13-55" tabindex="-1"></a>  <span class="at">ref_end_date =</span> TRTEDTM,</span>
-<span id="cb13-56"><a href="#cb13-56" tabindex="-1"></a>  <span class="at">filter_pre_timepoint =</span> TPT <span class="sc">==</span> <span class="st">&quot;PRE&quot;</span></span>
-<span id="cb13-57"><a href="#cb13-57" tabindex="-1"></a>)</span>
-<span id="cb13-58"><a href="#cb13-58" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 5</span></span>
-<span id="cb13-59"><a href="#cb13-59" tabindex="-1"></a><span class="co">#&gt;   ADTM                TRTSDTM             TRTEDTM             TPT   ONTRTFL</span></span>
-<span id="cb13-60"><a href="#cb13-60" tabindex="-1"></a><span class="co">#&gt;   &lt;dttm&gt;              &lt;dttm&gt;              &lt;dttm&gt;              &lt;chr&gt; &lt;chr&gt;  </span></span>
-<span id="cb13-61"><a href="#cb13-61" tabindex="-1"></a><span class="co">#&gt; 1 2020-01-02 12:00:00 2020-01-01 12:00:00 2020-03-01 12:00:00 &lt;NA&gt;  Y      </span></span>
-<span id="cb13-62"><a href="#cb13-62" tabindex="-1"></a><span class="co">#&gt; 2 2020-01-01 12:00:00 2020-01-01 12:00:00 2020-03-01 12:00:00 PRE   &lt;NA&gt;   </span></span>
-<span id="cb13-63"><a href="#cb13-63" tabindex="-1"></a><span class="co">#&gt; 3 2019-12-31 12:00:00 2020-01-01 12:00:00 2020-03-01 12:00:00 &lt;NA&gt;  &lt;NA&gt;</span></span></code></pre></div>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 5</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;   USUBJID ADT        TRTSDT     TRTEDT     ONTRTFL</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;date&gt;     &lt;date&gt;     &lt;date&gt;     &lt;chr&gt;  </span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; 1 P01     2020-02-24 2020-01-01 2020-03-01 Y      </span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; 2 P02     2020-01-01 2020-01-01 2020-03-01 Y      </span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt; 3 P03     2019-12-31 2020-01-01 2020-03-01 &lt;NA&gt;</span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>bds2 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>ADT,              <span class="sc">~</span>TRTSDT,           <span class="sc">~</span>TRTEDT,</span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>  <span class="st">&quot;P01&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2020-07-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-01-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-03-01&quot;</span>),</span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a>  <span class="st">&quot;P02&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2020-04-30&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-01-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-03-01&quot;</span>),</span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a>  <span class="st">&quot;P03&quot;</span>,    <span class="fu">ymd</span>(<span class="st">&quot;2020-03-15&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-01-01&quot;</span>), <span class="fu">ymd</span>(<span class="st">&quot;2020-03-01&quot;</span>)</span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a>)</span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="fu">derive_var_ontrtfl</span>(</span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a>  bds2,</span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a>  <span class="at">start_date =</span> ADT,</span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a>  <span class="at">ref_start_date =</span> TRTSDT,</span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a>  <span class="at">ref_end_date =</span> TRTEDT,</span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a>  <span class="at">ref_end_window =</span> <span class="dv">60</span></span>
+<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a>)</span>
+<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 5</span></span>
+<span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a><span class="co">#&gt;   USUBJID ADT        TRTSDT     TRTEDT     ONTRTFL</span></span>
+<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;date&gt;     &lt;date&gt;     &lt;date&gt;     &lt;chr&gt;  </span></span>
+<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a><span class="co">#&gt; 1 P01     2020-07-01 2020-01-01 2020-03-01 &lt;NA&gt;   </span></span>
+<span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a><span class="co">#&gt; 2 P02     2020-04-30 2020-01-01 2020-03-01 Y      </span></span>
+<span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a><span class="co">#&gt; 3 P03     2020-03-15 2020-01-01 2020-03-01 Y</span></span>
+<span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a></span>
+<span id="cb13-42"><a href="#cb13-42" tabindex="-1"></a>bds3 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb13-43"><a href="#cb13-43" tabindex="-1"></a>  <span class="sc">~</span>ADTM,              <span class="sc">~</span>TRTSDTM,           <span class="sc">~</span>TRTEDTM,           <span class="sc">~</span>TPT,</span>
+<span id="cb13-44"><a href="#cb13-44" tabindex="-1"></a>  <span class="st">&quot;2020-01-02T12:00&quot;</span>, <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-03-01T12:00&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb13-45"><a href="#cb13-45" tabindex="-1"></a>  <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-03-01T12:00&quot;</span>, <span class="st">&quot;PRE&quot;</span>,</span>
+<span id="cb13-46"><a href="#cb13-46" tabindex="-1"></a>  <span class="st">&quot;2019-12-31T12:00&quot;</span>, <span class="st">&quot;2020-01-01T12:00&quot;</span>, <span class="st">&quot;2020-03-01T12:00&quot;</span>, <span class="cn">NA</span></span>
+<span id="cb13-47"><a href="#cb13-47" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-48"><a href="#cb13-48" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-49"><a href="#cb13-49" tabindex="-1"></a>    <span class="at">ADTM =</span> <span class="fu">ymd_hm</span>(ADTM),</span>
+<span id="cb13-50"><a href="#cb13-50" tabindex="-1"></a>    <span class="at">TRTSDTM =</span> <span class="fu">ymd_hm</span>(TRTSDTM),</span>
+<span id="cb13-51"><a href="#cb13-51" tabindex="-1"></a>    <span class="at">TRTEDTM =</span> <span class="fu">ymd_hm</span>(TRTEDTM)</span>
+<span id="cb13-52"><a href="#cb13-52" tabindex="-1"></a>  )</span>
+<span id="cb13-53"><a href="#cb13-53" tabindex="-1"></a><span class="fu">derive_var_ontrtfl</span>(</span>
+<span id="cb13-54"><a href="#cb13-54" tabindex="-1"></a>  bds3,</span>
+<span id="cb13-55"><a href="#cb13-55" tabindex="-1"></a>  <span class="at">start_date =</span> ADTM,</span>
+<span id="cb13-56"><a href="#cb13-56" tabindex="-1"></a>  <span class="at">ref_start_date =</span> TRTSDTM,</span>
+<span id="cb13-57"><a href="#cb13-57" tabindex="-1"></a>  <span class="at">ref_end_date =</span> TRTEDTM,</span>
+<span id="cb13-58"><a href="#cb13-58" tabindex="-1"></a>  <span class="at">filter_pre_timepoint =</span> TPT <span class="sc">==</span> <span class="st">&quot;PRE&quot;</span></span>
+<span id="cb13-59"><a href="#cb13-59" tabindex="-1"></a>)</span>
+<span id="cb13-60"><a href="#cb13-60" tabindex="-1"></a><span class="co">#&gt; # An admiral dataset</span></span>
+<span id="cb13-61"><a href="#cb13-61" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 5</span></span>
+<span id="cb13-62"><a href="#cb13-62" tabindex="-1"></a><span class="co">#&gt;   ADTM                TRTSDTM             TRTEDTM             TPT   ONTRTFL</span></span>
+<span id="cb13-63"><a href="#cb13-63" tabindex="-1"></a><span class="co">#&gt;   &lt;dttm&gt;              &lt;dttm&gt;              &lt;dttm&gt;              &lt;chr&gt; &lt;chr&gt;  </span></span>
+<span id="cb13-64"><a href="#cb13-64" tabindex="-1"></a><span class="co">#&gt; 1 2020-01-02 12:00:00 2020-01-01 12:00:00 2020-03-01 12:00:00 &lt;NA&gt;  Y      </span></span>
+<span id="cb13-65"><a href="#cb13-65" tabindex="-1"></a><span class="co">#&gt; 2 2020-01-01 12:00:00 2020-01-01 12:00:00 2020-03-01 12:00:00 PRE   &lt;NA&gt;   </span></span>
+<span id="cb13-66"><a href="#cb13-66" tabindex="-1"></a><span class="co">#&gt; 3 2019-12-31 12:00:00 2020-01-01 12:00:00 2020-03-01 12:00:00 &lt;NA&gt;  &lt;NA&gt;</span></span></code></pre></div>
 </div>
 <div id="occflag" class="section level2">
 <h2>Derive Occurrence Flags</h2>
@@ -1616,20 +1633,55 @@ most severe adverse event:</p>
 </tr>
 </tbody>
 </table>
+<p>An occurrence flag should be <code>&quot;Y&quot;</code> for at most one record
+per subject (or per subject and body system or term, for
+<code>AOCCSIFL</code> and <code>AOCCPIFL</code>). Otherwise a subject
+would be counted twice in every summary table built from it. This is
+hard to see by looking at the data, but calling <a href="../reference/summary.admiral_df.html"><code>summary()</code></a>
+on the dataset checks it, together with an overview of the terms,
+treatment-emergent records, and severity:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">summary</span>(adae)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt; ── adae: OCCDS summary ─────────────────────────────────────────────────────────</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; Subjects (USUBJID): 5</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; Observations: 25 | Variables: 63</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; ℹ Structure: not checked, no keys set (see `admiral_df()`)</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; Distinct terms: AEBODSYS 10 | AEDECOD 16 | AETERM 16</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; Treatment emergent (TRTEMFL): 25 of 25 records</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; Records per severity (ASEV): MILD: 16 | MODERATE: 7 | SEVERE: 2</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; Serious (AESER): 0 of 25 records</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; ✔ Checks passed: at most one &quot;Y&quot; per group in AOCCIFL</span></span></code></pre></div>
+<p>See the “Summarizing ADaM Datasets” User Guide for more on what the
+summary reports.</p>
 </div>
 <div id="query" class="section level2">
 <h2>Derive Query Variables</h2>
-<p>For deriving query variables <code>SMQzzNAM</code>,
-<code>SMQzzCD</code>, <code>SMQzzSC</code>, <code>SMQzzSCN</code>, or
-<code>CQzzNAM</code> the <code>derive_vars_query()</code> function can
-be used. As input it expects a queries dataset, which provides the
-definition of the queries. See <a href="queries_dataset.html">Queries
-dataset documentation</a> for a detailed description of the queries
-dataset. The <code>create_query_data()</code> function can be used to
-create queries datasets.</p>
-<p>The following example shows how to derive query variables for
-Standardized MedDRA Queries (SMQs) in ADAE.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>queries <span class="ot">&lt;-</span> admiral<span class="sc">::</span>queries</span></code></pre></div>
+<p>Most Standardized MedDRA Queries (SMQs) and their associated
+variables <code>SMQzzNAM</code>, <code>SMQzzCD</code>,
+<code>SMQzzSC</code>, <code>SMQzzSCN</code> and <code>CQzzNAM</code> are
+“simple”: a term belongs to the query as soon as it is part of the
+narrow or the broad search. These can be derived in a single
+<code>derive_vars_query()</code> call, as shown in the <a href="#simple_query">Simple MedDRA Queries and Standardized Drug
+Groupings</a>.</p>
+<p>However, a handful of SMQs are <strong>algorithmic</strong> - these
+are a halfway point between narrow and broad searches. For algorithmic
+queries, the broad search terms are split into categories and a term
+only counts towards the query if it occurs <em>together with</em> a term
+from another category. Whether a record contributes therefore depends on
+the other records of the same subject, which is something
+<code>derive_vars_query()</code> cannot express on its own. An example
+of how to implement such a derivation is shown in the <a href="#algorithmic_query">Algorithmic MedDRA Queries</a> section. You
+can see the full set of algorithmic queries <a href="https://admin.meddra.org/sites/default/files/guidance/file/SMQ_intguide_29_0_English.pdf">here</a>.</p>
+<div id="simple_query" class="section level3">
+<h3>Simple MedDRA Queries and Standardized Drug Groupings</h3>
+<p>The <code>derive_vars_query()</code> function can be used to easily
+set up query variables for Simple MedDRA queries. As input it expects a
+queries dataset, which provides the definition of the queries. See <a href="queries_dataset.html">Queries dataset documentation</a> for a
+detailed description of the queries dataset. The
+<code>create_query_data()</code> function can be used to create queries
+datasets.</p>
+<p>The following example shows how to derive query variables for a
+number of simple Standardized MedDRA Queries (SMQs) in ADAE.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>queries <span class="ot">&lt;-</span> admiral<span class="sc">::</span>queries</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="5%" />
@@ -1756,19 +1808,19 @@ Standardized MedDRA Queries (SMQs) in ADAE.</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>adae1 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>ASTDTM, <span class="sc">~</span>AETERM, <span class="sc">~</span>AESEQ, <span class="sc">~</span>AEDECOD, <span class="sc">~</span>AELLT, <span class="sc">~</span>AELLTCD,</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="st">&quot;01&quot;</span>, <span class="st">&quot;2020-06-02 23:59:59&quot;</span>, <span class="st">&quot;ALANINE AMINOTRANSFERASE ABNORMAL&quot;</span>,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="dv">3</span>, <span class="st">&quot;Alanine aminotransferase abnormal&quot;</span>, <span class="cn">NA_character_</span>, <span class="cn">NA_integer_</span>,</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="st">&quot;02&quot;</span>, <span class="st">&quot;2020-06-05 23:59:59&quot;</span>, <span class="st">&quot;BASEDOW&#39;S DISEASE&quot;</span>,</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  <span class="dv">5</span>, <span class="st">&quot;Basedow&#39;s disease&quot;</span>, <span class="cn">NA_character_</span>, <span class="dv">1</span><span class="dt">L</span>,</span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>  <span class="st">&quot;03&quot;</span>, <span class="st">&quot;2020-06-07 23:59:59&quot;</span>, <span class="st">&quot;SOME TERM&quot;</span>,</span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="dv">2</span>, <span class="st">&quot;Some query&quot;</span>, <span class="st">&quot;Some term&quot;</span>, <span class="cn">NA_integer_</span>,</span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>  <span class="st">&quot;05&quot;</span>, <span class="st">&quot;2020-06-09 23:59:59&quot;</span>, <span class="st">&quot;ALVEOLAR PROTEINOSIS&quot;</span>,</span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>  <span class="dv">7</span>, <span class="st">&quot;Alveolar proteinosis&quot;</span>, <span class="cn">NA_character_</span>, <span class="cn">NA_integer_</span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>)</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a></span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>adae_query <span class="ot">&lt;-</span> <span class="fu">derive_vars_query</span>(<span class="at">dataset =</span> adae1, <span class="at">dataset_queries =</span> queries)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>adae1 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>ASTDTM, <span class="sc">~</span>AETERM, <span class="sc">~</span>AESEQ, <span class="sc">~</span>AEDECOD, <span class="sc">~</span>AELLT, <span class="sc">~</span>AELLTCD,</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="st">&quot;01&quot;</span>, <span class="st">&quot;2020-06-02 23:59:59&quot;</span>, <span class="st">&quot;ALANINE AMINOTRANSFERASE ABNORMAL&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="dv">3</span>, <span class="st">&quot;Alanine aminotransferase abnormal&quot;</span>, <span class="cn">NA_character_</span>, <span class="cn">NA_integer_</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="st">&quot;02&quot;</span>, <span class="st">&quot;2020-06-05 23:59:59&quot;</span>, <span class="st">&quot;BASEDOW&#39;S DISEASE&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="dv">5</span>, <span class="st">&quot;Basedow&#39;s disease&quot;</span>, <span class="cn">NA_character_</span>, <span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  <span class="st">&quot;03&quot;</span>, <span class="st">&quot;2020-06-07 23:59:59&quot;</span>, <span class="st">&quot;SOME TERM&quot;</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="dv">2</span>, <span class="st">&quot;Some query&quot;</span>, <span class="st">&quot;Some term&quot;</span>, <span class="cn">NA_integer_</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  <span class="st">&quot;05&quot;</span>, <span class="st">&quot;2020-06-09 23:59:59&quot;</span>, <span class="st">&quot;ALVEOLAR PROTEINOSIS&quot;</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="dv">7</span>, <span class="st">&quot;Alveolar proteinosis&quot;</span>, <span class="cn">NA_character_</span>, <span class="cn">NA_integer_</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>)</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>adae_query <span class="ot">&lt;-</span> <span class="fu">derive_vars_query</span>(<span class="at">dataset =</span> adae1, <span class="at">dataset_queries =</span> queries)</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="2%" />
@@ -1933,22 +1985,22 @@ Standardized MedDRA Queries (SMQs) in ADAE.</p>
 </table>
 <p>Similarly to SMQ, the <code>derive_vars_query()</code> function can
 be used to derive Standardized Drug Groupings (SDG).</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>sdg <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="sc">~</span>PREFIX, <span class="sc">~</span>GRPNAME,          <span class="sc">~</span>GRPID, <span class="sc">~</span>SCOPE,  <span class="sc">~</span>SCOPEN, <span class="sc">~</span>SRCVAR,   <span class="sc">~</span>TERMCHAR,          <span class="sc">~</span>TERMNUM,</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="st">&quot;SDG01&quot;</span>, <span class="st">&quot;Diuretics&quot;</span>,           <span class="dv">11</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Diuretic 1&quot;</span>,       <span class="cn">NA</span>,</span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="st">&quot;SDG01&quot;</span>, <span class="st">&quot;Diuretics&quot;</span>,           <span class="dv">11</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Diuretic 2&quot;</span>,       <span class="cn">NA</span>,</span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="st">&quot;SDG02&quot;</span>, <span class="st">&quot;Costicosteroids&quot;</span>,     <span class="dv">12</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Costicosteroid 1&quot;</span>, <span class="cn">NA</span>,</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>  <span class="st">&quot;SDG02&quot;</span>, <span class="st">&quot;Costicosteroids&quot;</span>,     <span class="dv">12</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Costicosteroid 2&quot;</span>, <span class="cn">NA</span>,</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  <span class="st">&quot;SDG02&quot;</span>, <span class="st">&quot;Costicosteroids&quot;</span>,     <span class="dv">12</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Costicosteroid 3&quot;</span>, <span class="cn">NA</span>,</span>
-<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>)</span>
-<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>adcm <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>ASTDTM,               <span class="sc">~</span>CMDECOD,</span>
-<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  <span class="st">&quot;01&quot;</span>,     <span class="st">&quot;2020-06-02 23:59:59&quot;</span>, <span class="st">&quot;Diuretic 1&quot;</span>,</span>
-<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>  <span class="st">&quot;02&quot;</span>,     <span class="st">&quot;2020-06-05 23:59:59&quot;</span>, <span class="st">&quot;Diuretic 1&quot;</span>,</span>
-<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>  <span class="st">&quot;03&quot;</span>,     <span class="st">&quot;2020-06-07 23:59:59&quot;</span>, <span class="st">&quot;Costicosteroid 2&quot;</span>,</span>
-<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>  <span class="st">&quot;05&quot;</span>,     <span class="st">&quot;2020-06-09 23:59:59&quot;</span>, <span class="st">&quot;Diuretic 2&quot;</span></span>
-<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>)</span>
-<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>adcm_query <span class="ot">&lt;-</span> <span class="fu">derive_vars_query</span>(adcm, sdg)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>sdg <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="sc">~</span>PREFIX, <span class="sc">~</span>GRPNAME,          <span class="sc">~</span>GRPID, <span class="sc">~</span>SCOPE,  <span class="sc">~</span>SCOPEN, <span class="sc">~</span>SRCVAR,   <span class="sc">~</span>TERMCHAR,          <span class="sc">~</span>TERMNUM,</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="st">&quot;SDG01&quot;</span>, <span class="st">&quot;Diuretics&quot;</span>,           <span class="dv">11</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Diuretic 1&quot;</span>,       <span class="cn">NA</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="st">&quot;SDG01&quot;</span>, <span class="st">&quot;Diuretics&quot;</span>,           <span class="dv">11</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Diuretic 2&quot;</span>,       <span class="cn">NA</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>  <span class="st">&quot;SDG02&quot;</span>, <span class="st">&quot;Costicosteroids&quot;</span>,     <span class="dv">12</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Costicosteroid 1&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>  <span class="st">&quot;SDG02&quot;</span>, <span class="st">&quot;Costicosteroids&quot;</span>,     <span class="dv">12</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Costicosteroid 2&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>  <span class="st">&quot;SDG02&quot;</span>, <span class="st">&quot;Costicosteroids&quot;</span>,     <span class="dv">12</span>, <span class="st">&quot;BROAD&quot;</span>, <span class="dv">1</span>,       <span class="st">&quot;CMDECOD&quot;</span>, <span class="st">&quot;Costicosteroid 3&quot;</span>, <span class="cn">NA</span>,</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>adcm <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>ASTDTM,               <span class="sc">~</span>CMDECOD,</span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a>  <span class="st">&quot;01&quot;</span>,     <span class="st">&quot;2020-06-02 23:59:59&quot;</span>, <span class="st">&quot;Diuretic 1&quot;</span>,</span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a>  <span class="st">&quot;02&quot;</span>,     <span class="st">&quot;2020-06-05 23:59:59&quot;</span>, <span class="st">&quot;Diuretic 1&quot;</span>,</span>
+<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a>  <span class="st">&quot;03&quot;</span>,     <span class="st">&quot;2020-06-07 23:59:59&quot;</span>, <span class="st">&quot;Costicosteroid 2&quot;</span>,</span>
+<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a>  <span class="st">&quot;05&quot;</span>,     <span class="st">&quot;2020-06-09 23:59:59&quot;</span>, <span class="st">&quot;Diuretic 2&quot;</span></span>
+<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a>)</span>
+<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a>adcm_query <span class="ot">&lt;-</span> <span class="fu">derive_vars_query</span>(adcm, sdg)</span></code></pre></div>
 <table>
 <colgroup>
 <col width="6%" />
@@ -2034,15 +2086,634 @@ be used to derive Standardized Drug Groupings (SDG).</p>
 </tbody>
 </table>
 </div>
+<div id="algorithmic_query" class="section level3">
+<h3>Algorithmic MedDRA Queries</h3>
+<p>The example below shows how to derive a flag associated to an
+algorithmic MedDRA query in two steps:</p>
+<ol style="list-style-type: decimal">
+<li>Use <code>create_query_data()</code> and
+<code>derive_vars_query()</code> to add one query variable per algorithm
+category. Keeping one variable per category in the dataset makes the
+derivation traceable: a reviewer can see exactly which term contributed
+which category.</li>
+<li>Use <code>derive_var_joined_exist_flag()</code> to look across the
+records of a subject and flag the terms which contribute to the
+algorithm.</li>
+</ol>
+<p>The following <em>Anaphylactic reaction</em> SMQ will be used as for
+the example. Its algorithm combines the narrow search with three
+categories of broad terms:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A (Narrow)</td>
+<td>Core anaphylactic reaction terms</td>
+</tr>
+<tr class="even">
+<td>B (Broad)</td>
+<td>Upper airway / respiratory</td>
+</tr>
+<tr class="odd">
+<td>C (Broad)</td>
+<td>Angioedema / urticaria / pruritus / flush</td>
+</tr>
+<tr class="even">
+<td>D (Broad)</td>
+<td>Cardiovascular / hypotension</td>
+</tr>
+</tbody>
+</table>
+<p>To flag a term or set of terms for the query, one of the following
+must hold:</p>
+<ul>
+<li>We have a <strong>narrow</strong> term (<strong>category
+A</strong>); or</li>
+<li>We have a term from <strong>category B</strong> occurring together
+with a term from <strong>category C</strong> (and vice versa); or</li>
+<li>We have a term from <strong>category D</strong> occurring together
+with a term from <strong>category B</strong> or <strong>category
+C</strong> (and vice versa).</li>
+</ul>
+<p>i.e. <code>A or (B and C) or (D and (B or C))</code>.</p>
+<p>The terms of an SMQ are read from the MedDRA dictionary by a
+company-specific function passed to the <code>get_terms_fun</code>
+argument of <code>create_query_data()</code>. <code>{admiral}</code>
+does not provide one, as the database layout is company-specific. See
+<code>create_query_data()</code> for the interface this function has to
+implement.</p>
+<p>An algorithmic SMQ needs one addition to that function: it must be
+able to return the terms of a <strong>single algorithm
+category</strong>. As <code>basket_select()</code> accepts any number of
+<em>named</em> arguments through its <code>...</code> argument and
+passes them on unchanged, a request such as
+<code>basket_select(..., algorithm_category = &quot;B&quot;)</code> makes
+<code>basket_select$algorithm_category</code> available inside your
+<code>get_terms()</code> function, where it can be used to subset the
+terms of the SMQ.</p>
+<p><strong>Note</strong>: <em>MedDRA is a licensed dictionary, so the
+examples below run against a small made-up term list rather than the
+real SMQ.</em></p>
+<p>Each part of the algorithm is defined by its own <code>query()</code>
+object:</p>
+<ul>
+<li><code>SMQ01</code> is the narrow search of the SMQ. It create
+<code>SMQ01NAM</code>, <code>SMQ01CD</code>, <code>SMQ01SC</code> and
+<code>SMQ01SCN</code>.</li>
+<li><code>CQ01</code> to <code>CQ03</code> are the three broad
+categories.</li>
+</ul>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>anaphylaxis_queries <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="fu">query</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>    <span class="at">prefix =</span> <span class="st">&quot;SMQ01&quot;</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>    <span class="at">name =</span> auto,</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>    <span class="at">id =</span> auto,</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>    <span class="at">add_scope_num =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>    <span class="at">definition =</span> <span class="fu">basket_select</span>(</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>      <span class="at">name =</span> <span class="st">&quot;Anaphylactic reaction (SMQ)&quot;</span>,</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>      <span class="at">scope =</span> <span class="st">&quot;NARROW&quot;</span>,</span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>      <span class="at">type =</span> <span class="st">&quot;smq&quot;</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a>    )</span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a>  ),</span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a>  <span class="fu">query</span>(</span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a>    <span class="at">prefix =</span> <span class="st">&quot;CQ01&quot;</span>,</span>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">&quot;Anaphylaxis algorithm category B (upper airway/respiratory)&quot;</span>,</span>
+<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a>    <span class="at">definition =</span></span>
+<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a>      <span class="fu">basket_select</span>(</span>
+<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a>        <span class="at">name =</span> <span class="st">&quot;Anaphylactic reaction (SMQ)&quot;</span>,</span>
+<span id="cb20-19"><a href="#cb20-19" tabindex="-1"></a>        <span class="at">scope =</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb20-20"><a href="#cb20-20" tabindex="-1"></a>        <span class="at">type =</span> <span class="st">&quot;smq&quot;</span>,</span>
+<span id="cb20-21"><a href="#cb20-21" tabindex="-1"></a>        <span class="at">algorithm_category =</span> <span class="st">&quot;B&quot;</span></span>
+<span id="cb20-22"><a href="#cb20-22" tabindex="-1"></a>      )</span>
+<span id="cb20-23"><a href="#cb20-23" tabindex="-1"></a>  ),</span>
+<span id="cb20-24"><a href="#cb20-24" tabindex="-1"></a>  <span class="fu">query</span>(</span>
+<span id="cb20-25"><a href="#cb20-25" tabindex="-1"></a>    <span class="at">prefix =</span> <span class="st">&quot;CQ02&quot;</span>,</span>
+<span id="cb20-26"><a href="#cb20-26" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">&quot;Anaphylaxis algorithm category C (angioedema/urticaria/pruritus/flush)&quot;</span>,</span>
+<span id="cb20-27"><a href="#cb20-27" tabindex="-1"></a>    <span class="at">definition =</span></span>
+<span id="cb20-28"><a href="#cb20-28" tabindex="-1"></a>      <span class="fu">basket_select</span>(</span>
+<span id="cb20-29"><a href="#cb20-29" tabindex="-1"></a>        <span class="at">name =</span> <span class="st">&quot;Anaphylactic reaction (SMQ)&quot;</span>,</span>
+<span id="cb20-30"><a href="#cb20-30" tabindex="-1"></a>        <span class="at">scope =</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb20-31"><a href="#cb20-31" tabindex="-1"></a>        <span class="at">type =</span> <span class="st">&quot;smq&quot;</span>,</span>
+<span id="cb20-32"><a href="#cb20-32" tabindex="-1"></a>        <span class="at">algorithm_category =</span> <span class="st">&quot;C&quot;</span></span>
+<span id="cb20-33"><a href="#cb20-33" tabindex="-1"></a>      )</span>
+<span id="cb20-34"><a href="#cb20-34" tabindex="-1"></a>  ),</span>
+<span id="cb20-35"><a href="#cb20-35" tabindex="-1"></a>  <span class="fu">query</span>(</span>
+<span id="cb20-36"><a href="#cb20-36" tabindex="-1"></a>    <span class="at">prefix =</span> <span class="st">&quot;CQ03&quot;</span>,</span>
+<span id="cb20-37"><a href="#cb20-37" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">&quot;Anaphylaxis algorithm category D (cardiovascular/hypotension)&quot;</span>,</span>
+<span id="cb20-38"><a href="#cb20-38" tabindex="-1"></a>    <span class="at">definition =</span></span>
+<span id="cb20-39"><a href="#cb20-39" tabindex="-1"></a>      <span class="fu">basket_select</span>(</span>
+<span id="cb20-40"><a href="#cb20-40" tabindex="-1"></a>        <span class="at">name =</span> <span class="st">&quot;Anaphylactic reaction (SMQ)&quot;</span>,</span>
+<span id="cb20-41"><a href="#cb20-41" tabindex="-1"></a>        <span class="at">scope =</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb20-42"><a href="#cb20-42" tabindex="-1"></a>        <span class="at">type =</span> <span class="st">&quot;smq&quot;</span>,</span>
+<span id="cb20-43"><a href="#cb20-43" tabindex="-1"></a>        <span class="at">algorithm_category =</span> <span class="st">&quot;D&quot;</span></span>
+<span id="cb20-44"><a href="#cb20-44" tabindex="-1"></a>      )</span>
+<span id="cb20-45"><a href="#cb20-45" tabindex="-1"></a>  )</span>
+<span id="cb20-46"><a href="#cb20-46" tabindex="-1"></a>)</span>
+<span id="cb20-47"><a href="#cb20-47" tabindex="-1"></a></span>
+<span id="cb20-48"><a href="#cb20-48" tabindex="-1"></a>queries_anaphylaxis <span class="ot">&lt;-</span> <span class="fu">create_query_data</span>(</span>
+<span id="cb20-49"><a href="#cb20-49" tabindex="-1"></a>  <span class="at">queries =</span> anaphylaxis_queries,</span>
+<span id="cb20-50"><a href="#cb20-50" tabindex="-1"></a>  <span class="at">get_terms_fun =</span> get_terms,</span>
+<span id="cb20-51"><a href="#cb20-51" tabindex="-1"></a>  <span class="at">version =</span> <span class="st">&quot;29.1&quot;</span></span>
+<span id="cb20-52"><a href="#cb20-52" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<colgroup>
+<col width="16%" />
+<col width="5%" />
+<col width="50%" />
+<col width="6%" />
+<col width="5%" />
+<col width="5%" />
+<col width="5%" />
+<col width="5%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">TERMCHAR</th>
+<th align="left">SRCVAR</th>
+<th align="left">GRPNAME</th>
+<th align="right">GRPID</th>
+<th align="left">SCOPE</th>
+<th align="right">SCOPEN</th>
+<th align="left">PREFIX</th>
+<th align="left">VERSION</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">ANAPHYLACTIC REACTION</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylactic reaction (SMQ)</td>
+<td align="right">20000021</td>
+<td align="left">NARROW</td>
+<td align="right">2</td>
+<td align="left">SMQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="even">
+<td align="left">ANAPHYLACTIC SHOCK</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylactic reaction (SMQ)</td>
+<td align="right">20000021</td>
+<td align="left">NARROW</td>
+<td align="right">2</td>
+<td align="left">SMQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="odd">
+<td align="left">ANAPHYLACTOID REACTION</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylactic reaction (SMQ)</td>
+<td align="right">20000021</td>
+<td align="left">NARROW</td>
+<td align="right">2</td>
+<td align="left">SMQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="even">
+<td align="left">BRONCHOSPASM</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="odd">
+<td align="left">DYSPNOEA</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="even">
+<td align="left">STRIDOR</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="odd">
+<td align="left">WHEEZING</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ01</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="even">
+<td align="left">ANGIOEDEMA</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ02</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="odd">
+<td align="left">FLUSHING</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ02</td>
+<td align="left">29.1</td>
+</tr>
+<tr class="even">
+<td align="left">PRURITUS</td>
+<td align="left">AEDECOD</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="right">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+<td align="left">CQ02</td>
+<td align="left">29.1</td>
+</tr>
+</tbody>
+</table>
+<p>The following ADAE data will be used as an example.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>adae2 <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="sc">~</span>USUBJID, <span class="sc">~</span>AESEQ, <span class="sc">~</span>ASTDT,       <span class="sc">~</span>AEDECOD,</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="st">&quot;01&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-03-05&quot;</span>, <span class="st">&quot;Anaphylactic reaction&quot;</span>,</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="st">&quot;01&quot;</span>,     <span class="dv">2</span>,      <span class="st">&quot;2021-05-12&quot;</span>, <span class="st">&quot;Headache&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="st">&quot;02&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-02-11&quot;</span>, <span class="st">&quot;Confusion&quot;</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  <span class="st">&quot;03&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-04-02&quot;</span>, <span class="st">&quot;Dyspnoea&quot;</span>,</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>  <span class="st">&quot;03&quot;</span>,     <span class="dv">2</span>,      <span class="st">&quot;2021-04-02&quot;</span>, <span class="st">&quot;Urticaria&quot;</span>,</span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>  <span class="st">&quot;04&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-06-18&quot;</span>, <span class="st">&quot;Hypotension&quot;</span>,</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>  <span class="st">&quot;04&quot;</span>,     <span class="dv">2</span>,      <span class="st">&quot;2021-06-18&quot;</span>, <span class="st">&quot;Wheezing&quot;</span>,</span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>  <span class="st">&quot;05&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-07-21&quot;</span>, <span class="st">&quot;Hypotension&quot;</span>,</span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a>  <span class="st">&quot;06&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-08-03&quot;</span>, <span class="st">&quot;Urticaria&quot;</span>,</span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a>  <span class="st">&quot;06&quot;</span>,     <span class="dv">2</span>,      <span class="st">&quot;2021-08-04&quot;</span>, <span class="st">&quot;Pruritus&quot;</span>,</span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a>  <span class="st">&quot;07&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-09-09&quot;</span>, <span class="st">&quot;Nausea&quot;</span>,</span>
+<span id="cb21-14"><a href="#cb21-14" tabindex="-1"></a>  <span class="st">&quot;08&quot;</span>,     <span class="dv">1</span>,      <span class="st">&quot;2021-01-05&quot;</span>, <span class="st">&quot;Dyspnoea&quot;</span>,</span>
+<span id="cb21-15"><a href="#cb21-15" tabindex="-1"></a>  <span class="st">&quot;08&quot;</span>,     <span class="dv">2</span>,      <span class="st">&quot;2021-06-20&quot;</span>, <span class="st">&quot;Urticaria&quot;</span></span>
+<span id="cb21-16"><a href="#cb21-16" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb21-17"><a href="#cb21-17" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ASTDT =</span> <span class="fu">ymd</span>(ASTDT))</span></code></pre></div>
+<p>Once again, we can use <code>derive_vars_query()</code> to create the
+query variables for the algorithm categories.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>adae_algquery <span class="ot">&lt;-</span> adae2 <span class="sc">%&gt;%</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="fu">derive_vars_query</span>(<span class="at">dataset_queries =</span> queries_anaphylaxis)</span></code></pre></div>
+<table>
+<colgroup>
+<col width="3%" />
+<col width="2%" />
+<col width="8%" />
+<col width="10%" />
+<col width="23%" />
+<col width="27%" />
+<col width="24%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">USUBJID</th>
+<th align="right">AESEQ</th>
+<th align="left">AEDECOD</th>
+<th align="left">SMQ01NAM</th>
+<th align="left">CQ01NAM</th>
+<th align="left">CQ02NAM</th>
+<th align="left">CQ03NAM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">01</td>
+<td align="right">1</td>
+<td align="left">Anaphylactic reaction</td>
+<td align="left">Anaphylactic reaction (SMQ)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">01</td>
+<td align="right">2</td>
+<td align="left">Headache</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">02</td>
+<td align="right">1</td>
+<td align="left">Confusion</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">03</td>
+<td align="right">1</td>
+<td align="left">Dyspnoea</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">03</td>
+<td align="right">2</td>
+<td align="left">Urticaria</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">04</td>
+<td align="right">1</td>
+<td align="left">Hypotension</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category D
+(cardiovascular/hypotension)</td>
+</tr>
+<tr class="odd">
+<td align="left">04</td>
+<td align="right">2</td>
+<td align="left">Wheezing</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">05</td>
+<td align="right">1</td>
+<td align="left">Hypotension</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category D
+(cardiovascular/hypotension)</td>
+</tr>
+<tr class="odd">
+<td align="left">06</td>
+<td align="right">1</td>
+<td align="left">Urticaria</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">06</td>
+<td align="right">2</td>
+<td align="left">Pruritus</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="left">NA</td>
+</tr>
+</tbody>
+</table>
+<p>To decide whether a record (adverse event) belongs to the algorithmic
+SMQ or not, other records need to be considered. Thus,
+<code>derive_vars_joined_exist_flag()</code> is used to look
+<em>across</em> all the records for a subject
+(<code>join_type = &quot;all&quot;</code>) to derive a flag <code>ANAPTFL</code>
+which is set to <code>&quot;Y&quot;</code> for every record which contributes to
+the algorithmic query being satisfied.</p>
+<p>Note that the MedDRA algorithm is defined at case level, but in
+practice a study will usually also require the combined terms to occur
+close to each other in time. As such, in the example below for
+exposition purposes the contributing terms have to start within 7 days
+of each other. Since <code>join_type = &quot;all&quot;</code> also joins a record
+with itself, the same window condition can be applied to the narrow
+category A terms without excluding them.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>adae_algquery1 <span class="ot">&lt;-</span> adae_algquery <span class="sc">%&gt;%</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="fu">derive_var_joined_exist_flag</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> adae_algquery,</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(USUBJID),</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>    <span class="at">new_var =</span> ANAPTFL,</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>    <span class="at">join_vars =</span> <span class="fu">exprs</span>(ASTDT, CQ01NAM, CQ02NAM, CQ03NAM),</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>    <span class="at">join_type =</span> <span class="st">&quot;all&quot;</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>    <span class="at">filter_join =</span> <span class="fu">abs</span>(ASTDT.join <span class="sc">-</span> ASTDT) <span class="sc">&lt;=</span> <span class="dv">7</span> <span class="sc">&amp;</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>      (</span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a>        <span class="co"># a narrow term (Category A) contributes on its own</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a>        <span class="sc">!</span><span class="fu">is.na</span>(SMQ01NAM) <span class="sc">|</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a>          <span class="co"># category B together with category C</span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a>          (<span class="sc">!</span><span class="fu">is.na</span>(CQ01NAM) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(CQ02NAM.join)) <span class="sc">|</span></span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a>          (<span class="sc">!</span><span class="fu">is.na</span>(CQ02NAM) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(CQ01NAM.join)) <span class="sc">|</span></span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a>          <span class="co"># category D together with category B or category C</span></span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a>          (<span class="sc">!</span><span class="fu">is.na</span>(CQ03NAM) <span class="sc">&amp;</span> (<span class="sc">!</span><span class="fu">is.na</span>(CQ01NAM.join) <span class="sc">|</span> <span class="sc">!</span><span class="fu">is.na</span>(CQ02NAM.join))) <span class="sc">|</span></span>
+<span id="cb23-17"><a href="#cb23-17" tabindex="-1"></a>          ((<span class="sc">!</span><span class="fu">is.na</span>(CQ01NAM) <span class="sc">|</span> <span class="sc">!</span><span class="fu">is.na</span>(CQ02NAM)) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(CQ03NAM.join))</span>
+<span id="cb23-18"><a href="#cb23-18" tabindex="-1"></a>      )</span>
+<span id="cb23-19"><a href="#cb23-19" tabindex="-1"></a>  )</span></code></pre></div>
+<table>
+<colgroup>
+<col width="2%" />
+<col width="2%" />
+<col width="3%" />
+<col width="7%" />
+<col width="10%" />
+<col width="21%" />
+<col width="25%" />
+<col width="22%" />
+<col width="2%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">USUBJID</th>
+<th align="right">AESEQ</th>
+<th align="left">ASTDT</th>
+<th align="left">AEDECOD</th>
+<th align="left">SMQ01NAM</th>
+<th align="left">CQ01NAM</th>
+<th align="left">CQ02NAM</th>
+<th align="left">CQ03NAM</th>
+<th align="left">ANAPTFL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">01</td>
+<td align="right">1</td>
+<td align="left">2021-03-05</td>
+<td align="left">Anaphylactic reaction</td>
+<td align="left">Anaphylactic reaction (SMQ)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Y</td>
+</tr>
+<tr class="even">
+<td align="left">01</td>
+<td align="right">2</td>
+<td align="left">2021-05-12</td>
+<td align="left">Headache</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">02</td>
+<td align="right">1</td>
+<td align="left">2021-02-11</td>
+<td align="left">Confusion</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">03</td>
+<td align="right">1</td>
+<td align="left">2021-04-02</td>
+<td align="left">Dyspnoea</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Y</td>
+</tr>
+<tr class="odd">
+<td align="left">03</td>
+<td align="right">2</td>
+<td align="left">2021-04-02</td>
+<td align="left">Urticaria</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="left">NA</td>
+<td align="left">Y</td>
+</tr>
+<tr class="even">
+<td align="left">04</td>
+<td align="right">1</td>
+<td align="left">2021-06-18</td>
+<td align="left">Hypotension</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category D
+(cardiovascular/hypotension)</td>
+<td align="left">Y</td>
+</tr>
+<tr class="odd">
+<td align="left">04</td>
+<td align="right">2</td>
+<td align="left">2021-06-18</td>
+<td align="left">Wheezing</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category B (upper
+airway/respiratory)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Y</td>
+</tr>
+<tr class="even">
+<td align="left">05</td>
+<td align="right">1</td>
+<td align="left">2021-07-21</td>
+<td align="left">Hypotension</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category D
+(cardiovascular/hypotension)</td>
+<td align="left">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">06</td>
+<td align="right">1</td>
+<td align="left">2021-08-03</td>
+<td align="left">Urticaria</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+<tr class="even">
+<td align="left">06</td>
+<td align="right">2</td>
+<td align="left">2021-08-04</td>
+<td align="left">Pruritus</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="left">Anaphylaxis algorithm category C
+(angioedema/urticaria/pruritus/flush)</td>
+<td align="left">NA</td>
+<td align="left">NA</td>
+</tr>
+</tbody>
+</table>
+<p>Walking through the subjects:</p>
+<ul>
+<li><code>01</code> — <em>Anaphylactic reaction</em> is a narrow term
+and contributes on its own. The unrelated <em>Headache</em> is not
+flagged.</li>
+<li><code>02</code> — <em>Confusion</em> is unrelated to the search and
+so is not flagged.</li>
+<li><code>03</code> — <em>Dyspnoea</em> (B) and <em>Urticaria</em> (C)
+occur on the same day, so both contribute.</li>
+<li><code>04</code> — <em>Hypotension</em> (D) and <em>Wheezing</em> (B)
+occur on the same day, so both contribute.</li>
+<li><code>05</code> — a category D term with no category B or C term, so
+nothing contributes.</li>
+<li><code>06</code> — two category C terms, which is not a qualifying
+combination.</li>
+<li><code>07</code> — not part of the SMQ at all.</li>
+<li><code>08</code> — a category B and a category C term, but more than
+7 days apart, so neither contributes.</li>
+</ul>
+<p>Please note that if more than two categories are combined by an
+<code>and</code> operator, more than one
+<code>derive_vars_joined_exist_flag()</code> call is necessary to derive
+the flag. For example, the algorithm for the <em>Anticholinergic
+syndrome (SMQ)</em> is <code>A or (B and C and D)</code>. A
+<code>derive_vars_joined_exist_flag()</code> call could be used to
+derive a temporary flag (<code>TEMP_BC_FL</code>) flagging records with
+<code>B and C</code>. Then a second
+<code>derive_vars_joined_exist_flag()</code> call could derive the final
+flag identifying records with <code>A or (TEMP_BL_FL and D)</code>.</p>
+</div>
+</div>
 <div id="adsl_vars" class="section level2">
 <h2>Add the <code>ADSL</code> variables</h2>
 <p>If needed, the other <code>ADSL</code> variables can now be
 added:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>adae <span class="ot">&lt;-</span> adae <span class="sc">%&gt;%</span></span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">derive_vars_merged</span>(</span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> <span class="fu">select</span>(adsl, <span class="sc">!!!</span><span class="fu">negate_vars</span>(adsl_vars)),</span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID)</span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>adae <span class="ot">&lt;-</span> adae <span class="sc">%&gt;%</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="fu">derive_vars_merged</span>(</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>    <span class="at">dataset_add =</span> <span class="fu">select</span>(adsl, <span class="sc">!!!</span><span class="fu">negate_vars</span>(adsl_vars)),</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>    <span class="at">by_vars =</span> <span class="fu">exprs</span>(STUDYID, USUBJID)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>  )</span></code></pre></div>
 <table>
 <colgroup>
 <col width="11%" />
@@ -2181,6 +2852,36 @@ added:</p>
 </tr>
 </tbody>
 </table>
+<p>As the dataset is now nearly complete, this is a good point to check
+it against ADSL. Tagging it with its name and key variables using
+<code>admiral_df()</code> lets <code>summary()</code> also check that
+there is one record per key, and passing <code>adsl</code> shows how
+many subjects of the safety population have adverse events, the
+treatment-emergent incidence, and whether any subject is missing from
+ADSL:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>adae <span class="ot">&lt;-</span> <span class="fu">admiral_df</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  adae,</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">dataset_name =</span> <span class="st">&quot;ADAE&quot;</span>,</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>  <span class="at">dataset_keys =</span> <span class="fu">exprs</span>(STUDYID, USUBJID, AESEQ)</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>)</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="fu">summary</span>(adae, <span class="at">adsl =</span> adsl)</span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="co">#&gt; ── ADAE: OCCDS summary ─────────────────────────────────────────────────────────</span></span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a><span class="co">#&gt; Subjects (USUBJID): 5</span></span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="co">#&gt; Observations: 25 | Variables: 108</span></span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a><span class="co">#&gt; ✔ Structure: one record per STUDYID, USUBJID, AESEQ</span></span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a><span class="co">#&gt; Distinct terms: AEBODSYS 10 | AEDECOD 16 | AETERM 16</span></span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a><span class="co">#&gt; Treatment emergent (TRTEMFL): 25 of 25 records</span></span>
+<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a><span class="co">#&gt; Records per severity (ASEV): MILD: 16 | MODERATE: 7 | SEVERE: 2</span></span>
+<span id="cb25-15"><a href="#cb25-15" tabindex="-1"></a><span class="co">#&gt; Serious (AESER): 0 of 25 records</span></span>
+<span id="cb25-16"><a href="#cb25-16" tabindex="-1"></a><span class="co">#&gt; ✔ Checks passed: at most one &quot;Y&quot; per group in AOCCIFL</span></span>
+<span id="cb25-17"><a href="#cb25-17" tabindex="-1"></a><span class="co">#&gt; Subjects with records out of ADSL: 5 of 306 (1.6%) | safety population 5 of 254</span></span>
+<span id="cb25-18"><a href="#cb25-18" tabindex="-1"></a><span class="co">#&gt; (2.0%)</span></span>
+<span id="cb25-19"><a href="#cb25-19" tabindex="-1"></a><span class="co">#&gt; Subjects with records per arm (TRT01A): Placebo: 3 of 86 | Screen Failure: 0 of</span></span>
+<span id="cb25-20"><a href="#cb25-20" tabindex="-1"></a><span class="co">#&gt; 52 | Xanomeline High Dose: 0 of 72 | Xanomeline Low Dose: 2 of 96</span></span>
+<span id="cb25-21"><a href="#cb25-21" tabindex="-1"></a><span class="co">#&gt; Subjects with a treatment-emergent record (TRTEMFL): 5 of 254 subjects in the</span></span>
+<span id="cb25-22"><a href="#cb25-22" tabindex="-1"></a><span class="co">#&gt; safety population (2.0%)</span></span>
+<span id="cb25-23"><a href="#cb25-23" tabindex="-1"></a><span class="co">#&gt; ✔ Checks passed: all subjects with records are in ADSL</span></span></code></pre></div>
 </div>
 <div id="aseq" class="section level2">
 <h2>Derive Analysis Sequence Number</h2>
@@ -2193,23 +2894,23 @@ just for demonstration purpose.</p>
 <code>ADCM</code> for a single subject with the same <code>ASTDTM</code>
 and <code>CMSEQ</code> variables. But these records still differ at ATC
 level:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>adcm <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="sc">~</span>USUBJID,       <span class="sc">~</span>ASTDTM,          <span class="sc">~</span>CMSEQ, <span class="sc">~</span>CMDECOD,         <span class="sc">~</span>ATC1CD, <span class="sc">~</span>ATC2CD, <span class="sc">~</span>ATC3CD, <span class="sc">~</span>ATC4CD,</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-07-05 UTC&quot;</span>, <span class="st">&quot;14&quot;</span>,   <span class="st">&quot;PARACETAMOL&quot;</span>,    <span class="st">&quot;N&quot;</span>,     <span class="st">&quot;N02&quot;</span>,   <span class="st">&quot;N02B&quot;</span>,  <span class="st">&quot;N02BE&quot;</span>,</span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-08-15 UTC&quot;</span>, <span class="st">&quot;18&quot;</span>,   <span class="st">&quot;SOLUMEDROL&quot;</span>,     <span class="st">&quot;D&quot;</span>,     <span class="st">&quot;D10&quot;</span>,   <span class="st">&quot;D10A&quot;</span>,  <span class="st">&quot;D10AA&quot;</span>,</span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-08-15 UTC&quot;</span>, <span class="st">&quot;18&quot;</span>,   <span class="st">&quot;SOLUMEDROL&quot;</span>,     <span class="st">&quot;D&quot;</span>,     <span class="st">&quot;D07&quot;</span>,   <span class="st">&quot;D07A&quot;</span>,  <span class="st">&quot;D07AA&quot;</span>,</span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-08-15 UTC&quot;</span>, <span class="st">&quot;18&quot;</span>,   <span class="st">&quot;SOLUMEDROL&quot;</span>,     <span class="st">&quot;H&quot;</span>,     <span class="st">&quot;H02&quot;</span>,   <span class="st">&quot;H02A&quot;</span>,  <span class="st">&quot;H02AB&quot;</span>,</span>
-<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>  <span class="st">&quot;BP40257-1002&quot;</span>, <span class="st">&quot;2012-12-15 UTC&quot;</span>, <span class="st">&quot;19&quot;</span>,   <span class="st">&quot;SPIRONOLACTONE&quot;</span>, <span class="st">&quot;C&quot;</span>,     <span class="st">&quot;C03&quot;</span>,   <span class="st">&quot;C03D&quot;</span>,  <span class="st">&quot;C03DA&quot;</span></span>
-<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>)</span>
-<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a></span>
-<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>adcm_aseq <span class="ot">&lt;-</span> adcm <span class="sc">%&gt;%</span></span>
-<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a>  <span class="co"># Calculate ASEQ (Optional Variable)</span></span>
-<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a>  <span class="fu">derive_var_obs_number</span>(</span>
-<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a>    <span class="at">by_vars    =</span> <span class="fu">exprs</span>(USUBJID),</span>
-<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a>    <span class="at">order      =</span> <span class="fu">exprs</span>(ASTDTM, CMSEQ, ATC1CD, ATC2CD, ATC3CD, ATC4CD),</span>
-<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a>    <span class="at">new_var    =</span> ASEQ,</span>
-<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a>    <span class="at">check_type =</span> <span class="st">&quot;error&quot;</span></span>
-<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>adcm <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="sc">~</span>USUBJID,       <span class="sc">~</span>ASTDTM,          <span class="sc">~</span>CMSEQ, <span class="sc">~</span>CMDECOD,         <span class="sc">~</span>ATC1CD, <span class="sc">~</span>ATC2CD, <span class="sc">~</span>ATC3CD, <span class="sc">~</span>ATC4CD,</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-07-05 UTC&quot;</span>, <span class="st">&quot;14&quot;</span>,   <span class="st">&quot;PARACETAMOL&quot;</span>,    <span class="st">&quot;N&quot;</span>,     <span class="st">&quot;N02&quot;</span>,   <span class="st">&quot;N02B&quot;</span>,  <span class="st">&quot;N02BE&quot;</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-08-15 UTC&quot;</span>, <span class="st">&quot;18&quot;</span>,   <span class="st">&quot;SOLUMEDROL&quot;</span>,     <span class="st">&quot;D&quot;</span>,     <span class="st">&quot;D10&quot;</span>,   <span class="st">&quot;D10A&quot;</span>,  <span class="st">&quot;D10AA&quot;</span>,</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-08-15 UTC&quot;</span>, <span class="st">&quot;18&quot;</span>,   <span class="st">&quot;SOLUMEDROL&quot;</span>,     <span class="st">&quot;D&quot;</span>,     <span class="st">&quot;D07&quot;</span>,   <span class="st">&quot;D07A&quot;</span>,  <span class="st">&quot;D07AA&quot;</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>  <span class="st">&quot;BP40257-1001&quot;</span>, <span class="st">&quot;2013-08-15 UTC&quot;</span>, <span class="st">&quot;18&quot;</span>,   <span class="st">&quot;SOLUMEDROL&quot;</span>,     <span class="st">&quot;H&quot;</span>,     <span class="st">&quot;H02&quot;</span>,   <span class="st">&quot;H02A&quot;</span>,  <span class="st">&quot;H02AB&quot;</span>,</span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a>  <span class="st">&quot;BP40257-1002&quot;</span>, <span class="st">&quot;2012-12-15 UTC&quot;</span>, <span class="st">&quot;19&quot;</span>,   <span class="st">&quot;SPIRONOLACTONE&quot;</span>, <span class="st">&quot;C&quot;</span>,     <span class="st">&quot;C03&quot;</span>,   <span class="st">&quot;C03D&quot;</span>,  <span class="st">&quot;C03DA&quot;</span></span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a>)</span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a></span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a>adcm_aseq <span class="ot">&lt;-</span> adcm <span class="sc">%&gt;%</span></span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a>  <span class="co"># Calculate ASEQ (Optional Variable)</span></span>
+<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a>  <span class="fu">derive_var_obs_number</span>(</span>
+<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a>    <span class="at">by_vars    =</span> <span class="fu">exprs</span>(USUBJID),</span>
+<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a>    <span class="at">order      =</span> <span class="fu">exprs</span>(ASTDTM, CMSEQ, ATC1CD, ATC2CD, ATC3CD, ATC4CD),</span>
+<span id="cb26-15"><a href="#cb26-15" tabindex="-1"></a>    <span class="at">new_var    =</span> ASEQ,</span>
+<span id="cb26-16"><a href="#cb26-16" tabindex="-1"></a>    <span class="at">check_type =</span> <span class="st">&quot;error&quot;</span></span>
+<span id="cb26-17"><a href="#cb26-17" tabindex="-1"></a>  )</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="15%" />

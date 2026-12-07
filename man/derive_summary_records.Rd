@@ -72,6 +72,8 @@ values greater than mean of \code{AVAL} with in \code{by_vars}.
 than 2.
 }
 
+Comparing derived numeric variables to fixed values, e.g., \code{PCHG <= -90}, may give unexpected results due to floating point representation. For details and solutions see the "Floating Point Comparisons" section in \code{vignette("concepts_conventions")}.
+
 \describe{
 \item{Permitted values}{an unquoted condition, e.g., \code{AVISIT == "BASELINE"}}
 \item{Default value}{\code{NULL}}
@@ -213,6 +215,7 @@ within the \code{set_values_to} argument.
   )
 ) \%>\%
   arrange(USUBJID, AVISIT)
+#> # An admiral dataset
 #> # A tibble: 17 × 7
 #>    USUBJID  PARAM            AVISIT   EGDTC       AVAL ADTM                DTYPE
 #>    <chr>    <chr>            <chr>    <chr>      <dbl> <dttm>              <chr>
@@ -252,6 +255,7 @@ is set for the summary record. Otherwise, referencing \code{AVAL} later on would
   )
 ) \%>\%
   arrange(USUBJID, AVISIT)
+#> # An admiral dataset
 #> # A tibble: 17 × 8
 #>    USUBJID  PARAM          AVISIT EGDTC  AVAL ADTM                OUTLIEFL DTYPE
 #>    <chr>    <chr>          <chr>  <chr> <dbl> <dttm>              <chr>    <chr>
@@ -289,6 +293,7 @@ by passing \code{filter_add = AVISIT == "Baseline"}.
   )
 ) \%>\%
   arrange(USUBJID, AVISIT)
+#> # An admiral dataset
 #> # A tibble: 14 × 7
 #>    USUBJID  PARAM            AVISIT   EGDTC       AVAL ADTM                DTYPE
 #>    <chr>    <chr>            <chr>    <chr>      <dbl> <dttm>              <chr>
@@ -323,6 +328,7 @@ by passing \code{filter_add = n() > 2}.
   )
 ) \%>\%
   arrange(USUBJID, AVISIT)
+#> # An admiral dataset
 #> # A tibble: 14 × 7
 #>    USUBJID  PARAM            AVISIT   EGDTC       AVAL ADTM                DTYPE
 #>    <chr>    <chr>            <chr>    <chr>      <dbl> <dttm>              <chr>
@@ -377,6 +383,7 @@ derive_summary_records(
   )
 ) \%>\%
   arrange(USUBJID, AVISIT)
+#> # An admiral dataset
 #> # A tibble: 18 × 7
 #>    USUBJID  PARAM            AVISIT   EGDTC       AVAL ADTM                DTYPE
 #>    <chr>    <chr>            <chr>    <chr>      <dbl> <dttm>              <chr>
@@ -432,6 +439,7 @@ derive_summary_records(
 ) \%>\%
   arrange(USUBJID, AVISIT) \%>\%
   filter(DTYPE == "PHANTOM")
+#> # An admiral dataset
 #> # A tibble: 1 × 7
 #>   USUBJID  PARAM            AVISIT  EGDTC  AVAL ADTM   DTYPE  
 #>   <chr>    <chr>            <chr>   <chr> <dbl> <dttm> <chr>  
@@ -485,6 +493,7 @@ derive_summary_records(
     AVAL = 0
   )
 )
+#> # An admiral dataset
 #> # A tibble: 2 × 6
 #>   USUBJID  AVAL SRCDOM PARAMCD PARAM                    PARCAT1       
 #>   <chr>   <dbl> <chr>  <chr>   <chr>                    <chr>         
